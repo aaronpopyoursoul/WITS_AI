@@ -1,4 +1,5 @@
 # 請扮演資深軟體開發工程師及資深CRM系統規劃師, 請依下面的格式, 寫一份CRM系統的需求文件:
+請把業務需求規格書寫成 business-requirements-draft.md
 # 業務需求規格書 (Business Requirement Document) - 家電銷售平台 v1.0
 
 > **文件狀態:** 需求草案
@@ -193,9 +194,11 @@
         ]
         ```
 
+
+
 ---
 
-# 請把你列的 table 依下面格式寫成table-schema.md
+# 請把你列的 table 依下面格式寫成 table-schema-draft.md
 Table Schema
 DTSALE001 商品主檔
 Field名稱	Field中文	型別	PK	NOT NULL

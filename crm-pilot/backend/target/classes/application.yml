@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: appliance-sales
+  profiles:
+    active: dev
+
+server:
+  port: 8080
+
+# JWT: Secure by default — no default value; app fails at startup if APPLIANCE_JWT_SECRET is not set (e.g. in prod)
+app:
+  jwt:
+    secret: ${APPLIANCE_JWT_SECRET}
+  cors:
+    allowed-origins: http://localhost:5173,http://127.0.0.1:5173
+
+# MyBatis-Plus: pick up custom mapper XML
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+
+# Swagger / OpenAPI
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+---
+# dev profile: H2 in-memory, PostgreSQL compatibility
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:mem:salesdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  sql:
+    init:
+      encoding: UTF-8
+
+---
+# prod profile: disable Swagger UI
+spring:
+  config:
+    activate:
+      on-profile: prod
+springdoc:
+  swagger-ui:
+    enabled: false
