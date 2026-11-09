@@ -1,0 +1,8 @@
+{
+  "ticketId": "CR-2026-001",
+  "lockedAt": "2026-11-06T17:48:42+08:00",
+  "fileCount": 1,
+  "hashes": {
+    "openspec/changes/CR-2026-001/bdd/INS01010.feature": "b0b1ed51fa4b98a4464d961bb70322685c403fe64779a6c899e97768be58c876"
+  }
+}

@@ -1,0 +1,22 @@
+ticketId: CR-2026-001
+ticketType: CHANGE_REQUEST
+targetFeatureId: INS01010
+relatedTableIds:
+  - DTPOL001
+  - DTCUS002
+  - DTAUD009
+title: "開放停效保單變更通訊地址並顯示復效提醒"
+domainModule: POS_CHANGE
+requesterRole: 保全科經辦人員
+priority: P1_HIGH
+businessBackground: >
+  目前 INS01010 僅開放「有效 (EFFECTIVE)」保單修改聯絡資料，導致「停效 (LAPSED)」保戶搬家後無法更新地址，
+  收不到催告復效通知信件。本次變更開放停效保單亦可更新聯絡手機與通訊地址，並在畫面提醒經辦引導保戶辦理復效。
+requestedChanges:
+  - "調整商業規則 BR-INS01010-01：開放狀態為 EFFECTIVE 與 LAPSED 的保單辦理聯絡手機與通訊地址變更。"
+  - "若保單狀態為 LAPSED，更新成功後回傳 remindReinstatement=true，供前端畫面顯示復效提醒訊息。"
+  - "維持已解約 (SURRENDERED) 保單不可修改聯絡資料之限制，且不異動任何資料表結構。"
+acceptanceHints:
+  - "有效保單更新成功時，remindReinstatement 為 false。"
+  - "停效保單更新成功時，remindReinstatement 為 true，畫面出現復效提醒訊息。"
+  - "已解約保單嘗試修改時，回傳 HTTP 422 與錯誤代碼 ERR_POLICY_SURRENDERED。"

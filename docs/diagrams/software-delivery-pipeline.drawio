@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" version="24.7.17">
+  <diagram id="diag-Software-Delivery-Pipeline" name="Software-Delivery-Pipeline">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="975" background="#F1F5F9" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hdr" value="&lt;div style='font-size:21px;font-weight:bold;color:#38BDF8;margin-bottom:4px;'&gt;軟體開發與需求變更交付流水線作業總覽（OpenSpec × SSD → BDD → TDD）&lt;/div&gt;&lt;div style='font-size:13px;color:#E2E8F0;line-height:1.35;'&gt;標準作業順序：需求整理 → 影響分析與規格撰寫 → 驗收情境產出 → 建立單元測試並鎖定 → 商業邏輯實作 → 審查與驗收歸檔&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;arcSize=8;fillColor=#1E293B;strokeColor=#1E293B;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="25" y="18" width="1850" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="band_base" value="&lt;b&gt;第一層：專案開發規範與系統現況規格目錄&lt;/b&gt; &lt;span style='font-weight:normal;font-size:11px;'&gt;(各站點作業時共同參照的命名規則、資料字典與現況規格書)&lt;/span&gt;" style="swimlane;horizontal=1;startSize=34;rounded=1;arcSize=6;html=1;fillColor=#EFF6FF;strokeColor=#93C5FD;fontColor=#1E3A8A;fontSize=14;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="25" y="108" width="1850" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="base_rules" value="&lt;div style='font-size:10px;color:#1D4ED8;font-weight:bold;margin-bottom:3px;'&gt;[開發與測試規範 (docs/rules/)]&lt;/div&gt;&lt;div style='font-size:14px;font-weight:bold;color:#1E3A8A;margin-bottom:4px;'&gt;編號對應與後端 / 前端 / 測試作業規範&lt;/div&gt;&lt;div style='font-size:12px;color:#334155;line-height:1.35;'&gt;• 編號對應：需求單號 ↔ 功能代號 (INS01010) ↔ 資料表代號 (DTPOL001)&lt;/div&gt;&lt;div style='font-size:12px;color:#334155;line-height:1.35;'&gt;• 分層規定：Controller / Service 統一使用 DTO，透過 Converter 轉換 Entity&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;arcSize=8;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="48" y="150" width="560" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="base_specs" value="&lt;div style='font-size:10px;color:#0369A1;font-weight:bold;margin-bottom:3px;'&gt;[系統現況規格書 (openspec/specs/)]&lt;/div&gt;&lt;div style='font-size:14px;font-weight:bold;color:#0C4A6E;margin-bottom:4px;'&gt;目前線上系統功能規格書 &amp;amp; 資料字典&lt;/div&gt;&lt;div style='font-size:12px;color:#334155;line-height:1.35;'&gt;• 存放各功能現況規格 (spec.md) 與業務欄位對照表 (data-dictionary.md)&lt;/div&gt;&lt;div style='font-size:12px;color:#334155;line-height:1.35;'&gt;• 站點 2 讀取現況分析變更差異；站點 6 於 UAT 驗收後將變更內容合併回主規格&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;arcSize=8;fillColor=#FFFFFF;strokeColor=#0284C7;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="645" y="150" width="610" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="base_logs" value="&lt;div style='font-size:10px;color:#4F46E5;font-weight:bold;margin-bottom:3px;'&gt;[執行紀錄與時程統計 (logs/)]&lt;/div&gt;&lt;div style='font-size:14px;font-weight:bold;color:#312E81;margin-bottom:4px;'&gt;站點執行紀錄檔 (pipeline-events.jsonl)&lt;/div&gt;&lt;div style='font-size:12px;color:#334155;line-height:1.35;'&gt;• 記錄各站點與人工簽核關卡的開始時間、完成時間與退件修改次數&lt;/div&gt;&lt;div style='font-size:12px;color:#334155;line-height:1.35;'&gt;• 可執行 pipeline_tool.py summary-report 查看處理時程與一次通過比例&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;arcSize=8;fillColor=#FFFFFF;strokeColor=#6366F1;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="1292" y="150" width="560" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="band_stations" value="&lt;b&gt;第二層：六大標準作業站點（每張需求單於 openspec/changes/&amp;lt;單號&amp;gt;/ 獨立目錄依序推進）&lt;/b&gt;" style="swimlane;horizontal=1;startSize=34;rounded=1;arcSize=6;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontColor=#0F172A;fontSize=14;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="25" y="312" width="1850" height="400" as="geometry" />
+        </mxCell>
+        <mxCell id="in_new" value="&lt;div style='font-size:10px;color:#059669;font-weight:bold;margin-bottom:3px;'&gt;[輸入來源 A]&lt;/div&gt;&lt;div style='font-size:14px;font-weight:bold;color:#065F46;margin-bottom:4px;'&gt;新增功能單&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;NEW-2026-xxx&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 新增業務畫面或 API&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 填寫 ticket.yaml&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 提出角色：PM / 業務&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;arcSize=8;fillColor=#ECFDF5;strokeColor=#10B981;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="45" y="362" width="175" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="in_cr" value="&lt;div style='font-size:10px;color:#D97706;font-weight:bold;margin-bottom:3px;'&gt;[輸入來源 B]&lt;/div&gt;&lt;div style='font-size:14px;font-weight:bold;color:#92400E;margin-bottom:4px;'&gt;需求變更單&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;CR-2026-xxx&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 既有功能規則或欄位調整&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 填寫 ticket.yaml&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 提出角色：PM / 業務&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;arcSize=8;fillColor=#FFFBEB;strokeColor=#F59E0B;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="45" y="532" width="175" height="144" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" value="&lt;div style='font-size:10px;color:#0284C7;font-weight:bold;margin-bottom:3px;'&gt;[站點 1｜SSD 需求整理]&lt;/div&gt;&lt;div style='font-size:14px;font-weight:bold;color:#0C4A6E;margin-bottom:4px;'&gt;s1-requirement-proposal&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;【需求單整理與範圍確認】&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 對照資料字典統一業務名詞&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 區分本次處理與排除範圍&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 確認對應功能與資料表代號&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 初判現有資料表欄位是否足夠&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;───────────────&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;產出檔案：&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;changes/&amp;lt;單號&amp;gt;/proposal.md&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;負責角色：PM / SA&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;arcSize=8;fillColor=#F0F9FF;strokeColor=#0284C7;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="255" y="370" width="230" height="304" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" value="&lt;div style='font-size:10px;color:#0284C7;font-weight:bold;margin-bottom:3px;'&gt;[站點 2｜SSD 規格設計]&lt;/div&gt;&lt;div style='font-size:14px;font-weight:bold;color:#0C4A6E;margin-bottom:4px;'&gt;s2-ssd-impact-and-spec&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;【影響範圍分析與規格撰寫】&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 搜尋關聯程式與共用資料表功能&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 列出允許新增或修改的檔案清單&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 撰寫 DTO 欄位與商業規則變更&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 如需改表結構另提異動申請單&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;───────────────&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;產出檔案：&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;impact-report.json&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;spec-delta.md&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;負責角色：SA / SD&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;arcSize=8;fillColor=#F0F9FF;strokeColor=#0284C7;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="520" y="370" width="245" height="304" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="&lt;div style='font-size:10px;color:#7C3AED;font-weight:bold;margin-bottom:3px;'&gt;[站點 3｜BDD 驗收情境]&lt;/div&gt;&lt;div style='font-size:14px;font-weight:bold;color:#4C1D95;margin-bottom:4px;'&gt;s3-bdd-acceptance-scenarios&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;【BDD 驗收測試情境產出】&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 將簽核規格轉為可執行測試情境&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 英文關鍵字搭配繁體中文步驟&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 涵蓋正常、邊界、權限與衝突情境&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 對應前端畫面 data-testid 屬性&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;───────────────&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;產出檔案：&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;bdd/&amp;lt;FeatureID&amp;gt;.feature&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;Cucumber / Playwright 測試骨架&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;負責角色：QA / SA&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;arcSize=8;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="800" y="370" width="240" height="304" as="geometry" />
+        </mxCell>
+        <mxCell id="s4" value="&lt;div style='font-size:10px;color:#DC2626;font-weight:bold;margin-bottom:3px;'&gt;[站點 4｜TDD 建立測試]&lt;/div&gt;&lt;div style='font-size:14px;font-weight:bold;color:#991B1B;margin-bottom:4px;'&gt;s4-tdd-skeleton-and-tests&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;【程式骨架與單元測試建立】&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 建立 DTO/Converter/Service 空殼&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 撰寫完整的 JUnit 5 單元測試&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 確認編譯通過且測試未通過(紅燈)&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 記錄測試檔雜湊值避免後續誤改&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;───────────────&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;產出檔案：&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;Java 空骨架 + *Test.java&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;tdd/test-lock.json&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;負責角色：PG&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;arcSize=8;fillColor=#FEF2F2;strokeColor=#EF4444;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="1075" y="370" width="245" height="304" as="geometry" />
+        </mxCell>
+        <mxCell id="s5" value="&lt;div style='font-size:10px;color:#16A34A;font-weight:bold;margin-bottom:3px;'&gt;[站點 5｜TDD 程式實作]&lt;/div&gt;&lt;div style='font-size:14px;font-weight:bold;color:#14532D;margin-bottom:4px;'&gt;s5-tdd-implementation&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;【商業邏輯實作與測試通過】&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 保持測試檔不變，實作正式程式&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 完成 Converter 代碼與遮罩轉換&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 完成 Service 規則與 Vue3 畫面&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 執行 verify-lock 與分層檢查&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;───────────────&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;產出檔案：&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;通過全部測試之前後端程式碼&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;覆蓋率 ≥ 80% 測試結果&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;負責角色：PG&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;arcSize=8;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="1355" y="370" width="240" height="304" as="geometry" />
+        </mxCell>
+        <mxCell id="s6" value="&lt;div style='font-size:10px;color:#0F766E;font-weight:bold;margin-bottom:3px;'&gt;[站點 6｜審查與歸檔]&lt;/div&gt;&lt;div style='font-size:14px;font-weight:bold;color:#134E4A;margin-bottom:4px;'&gt;s6-code-review-and-release&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;【程式碼審查與上線歸檔】&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 核對規格、測試情境與程式差異&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• CI/CD 打包並匯出測試報告&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• UAT 驗收通過後更新現況規格書&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 將本單變更目錄移入 archive/&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;───────────────&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;產出檔案：&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;review-report.md&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;更新 specs/ 主規格與統計表&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;負責角色：Tech Lead / QA&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;arcSize=8;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="1630" y="370" width="225" height="304" as="geometry" />
+        </mxCell>
+        <mxCell id="band_gates" value="&lt;b&gt;第三層：關鍵人工確認與簽核關卡（Gate 1 ～ Gate 3）&lt;/b&gt; &lt;span style='font-weight:normal;font-size:11px;'&gt;(重要規格範圍、程式碼品質與 UAT 驗收皆經對應角色確認簽核)&lt;/span&gt;" style="swimlane;horizontal=1;startSize=34;rounded=1;arcSize=6;html=1;fillColor=#FFFBEB;strokeColor=#FCD34D;fontColor=#92400E;fontSize=14;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="25" y="756" width="1850" height="196" as="geometry" />
+        </mxCell>
+        <mxCell id="g1" value="&lt;div style='font-size:10px;color:#D97706;font-weight:bold;margin-bottom:3px;'&gt;[人工關卡 Gate 1｜SA / SD 簽核]&lt;/div&gt;&lt;div style='font-size:14px;font-weight:bold;color:#78350F;margin-bottom:4px;'&gt;規格與影響範圍確認&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 確認允許修改檔案清單無遺漏、商業規則清楚無誤&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 若需修改資料表結構，須先完成異動申請審核&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 確認通過後方可進入站點 3 撰寫驗收測試情境&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;arcSize=8;fillColor=#FFFFFF;strokeColor=#D97706;strokeWidth=2.2;" vertex="1" parent="1">
+          <mxGeometry x="480" y="800" width="380" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="g2" value="&lt;div style='font-size:10px;color:#D97706;font-weight:bold;margin-bottom:3px;'&gt;[人工關卡 Gate 2｜Tech Lead 簽核]&lt;/div&gt;&lt;div style='font-size:14px;font-weight:bold;color:#78350F;margin-bottom:4px;'&gt;程式碼審查與合併確認&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 審閱 review-report.md，確認無 [BLOCKER] 待修問題&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 確認遵守 DTO/Entity 分層隔離、資安檢查與測試鎖定&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 簽核通過後合併分支並部署至 SIT / UAT 測試環境&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;arcSize=8;fillColor=#FFFFFF;strokeColor=#D97706;strokeWidth=2.2;" vertex="1" parent="1">
+          <mxGeometry x="1145" y="800" width="355" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="g3" value="&lt;div style='font-size:10px;color:#059669;font-weight:bold;margin-bottom:3px;'&gt;[人工關卡 Gate 3｜QA / PM 簽核]&lt;/div&gt;&lt;div style='font-size:14px;font-weight:bold;color:#064E3B;margin-bottom:4px;'&gt;UAT 測試驗收與規格歸檔確認&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 依據 Cucumber 與 Playwright 測試報告完成驗收&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 驗收通過後將規格差異合併更新至 openspec/specs/&lt;/div&gt;&lt;div style='font-size:11.5px;color:#334155;line-height:1.35;'&gt;• 完成需求單結案歸檔&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;arcSize=8;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=2.2;" vertex="1" parent="1">
+          <mxGeometry x="1530" y="800" width="325" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="e_in1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=2.0;fontColor=#059669;fontSize=11;fontStyle=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.2;entryDx=0;entryDy=0;endArrow=block;endFill=1;" edge="1" parent="1" source="in_new" target="s1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_in2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#D97706;strokeWidth=2.0;fontColor=#D97706;fontSize=11;fontStyle=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.77;entryDx=0;entryDy=0;endArrow=block;endFill=1;" edge="1" parent="1" source="in_cr" target="s1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s1_s2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0284C7;strokeWidth=2.0;fontColor=#0284C7;fontSize=11;fontStyle=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;" edge="1" parent="1" source="s1" target="s2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s2_g1" value="送請確認" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#D97706;strokeWidth=2.0;fontColor=#D97706;fontSize=11;fontStyle=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.43;entryY=0;entryDx=0;entryDy=0;endArrow=block;endFill=1;" edge="1" parent="1" source="s2" target="g1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_g1_s3" value="簽核通過" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=2.0;fontColor=#059669;fontSize=11;fontStyle=1;exitX=0.79;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;" edge="1" parent="1" source="g1" target="s3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="782" y="522" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_s3_s4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7C3AED;strokeWidth=2.0;fontColor=#7C3AED;fontSize=11;fontStyle=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;" edge="1" parent="1" source="s3" target="s4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s4_s5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DC2626;strokeWidth=2.0;fontColor=#DC2626;fontSize=11;fontStyle=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;" edge="1" parent="1" source="s4" target="s5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s5_s6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16A34A;strokeWidth=2.0;fontColor=#16A34A;fontSize=11;fontStyle=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;" edge="1" parent="1" source="s5" target="s6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s6_g2" value="提交審查" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#D97706;strokeWidth=2.0;fontColor=#D97706;fontSize=11;fontStyle=1;exitX=0.2;exitY=1;exitDx=0;exitDy=0;entryX=0.56;entryY=0;entryDx=0;entryDy=0;endArrow=block;endFill=1;" edge="1" parent="1" source="s6" target="g2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1675" y="734" />
+              <mxPoint x="1345" y="734" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_g2_rework" value="未通過退回修改" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DC2626;strokeWidth=2.0;fontColor=#DC2626;fontSize=11;fontStyle=1;exitX=0.22;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;endArrow=block;endFill=1;dashed=1;dashPattern=6 4;" edge="1" parent="1" source="g2" target="s5">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1225" y="734" />
+              <mxPoint x="1475" y="734" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_g2_g3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=2.0;fontColor=#059669;fontSize=11;fontStyle=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;" edge="1" parent="1" source="g2" target="g3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_g3_s6" value="驗收完成" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=2.0;fontColor=#059669;fontSize=11;fontStyle=1;exitX=0.72;exitY=0;exitDx=0;exitDy=0;entryX=0.6;entryY=1;entryDx=0;entryDy=0;endArrow=block;endFill=1;" edge="1" parent="1" source="g3" target="s6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_spec_read" value="讀取現況規格" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0284C7;strokeWidth=2.0;fontColor=#0284C7;fontSize=11;fontStyle=1;exitX=0.08;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;endArrow=block;endFill=1;dashed=1;dashPattern=6 4;" edge="1" parent="1" source="base_specs" target="s2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="690" y="290" />
+              <mxPoint x="642" y="290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_spec_merge" value="驗收後合併更新系統現況規格書" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0D9488;strokeWidth=2.0;fontColor=#0D9488;fontSize=11;fontStyle=1;exitX=0.38;exitY=0;exitDx=0;exitDy=0;entryX=0.78;entryY=1;entryDx=0;entryDy=0;endArrow=block;endFill=1;" edge="1" parent="1" source="s6" target="base_specs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1715" y="290" />
+              <mxPoint x="1120" y="290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_log_write" value="寫入時間紀錄" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4F46E5;strokeWidth=2.0;fontColor=#4F46E5;fontSize=11;fontStyle=1;exitX=0.81;exitY=0;exitDx=0;exitDy=0;entryX=0.93;entryY=1;entryDx=0;entryDy=0;endArrow=block;endFill=1;dashed=1;dashPattern=6 4;" edge="1" parent="1" source="s6" target="base_logs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

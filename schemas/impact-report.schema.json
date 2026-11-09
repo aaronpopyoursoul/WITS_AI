@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wits-ai.local/schemas/impact-report.schema.json",
+  "title": "ChangeImpactReport",
+  "description": "站點 2 產出之變更影響範圍清單格式",
+  "type": "object",
+  "required": [
+    "ticketId",
+    "featureId",
+    "complexity",
+    "requiresTableChange",
+    "affectedTables",
+    "allowedFiles",
+    "regressionFeatures"
+  ],
+  "properties": {
+    "ticketId": { "type": "string" },
+    "featureId": { "type": "string" },
+    "complexity": {
+      "type": "string",
+      "enum": ["LOW", "MEDIUM", "HIGH"],
+      "description": "預估修改複雜度"
+    },
+    "requiresTableChange": {
+      "type": "boolean",
+      "description": "是否需要異動既有資料表結構（若為 true 需另附資料表結構異動申請）"
+    },
+    "affectedTables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tableId", "accessMode", "columnsUsed"],
+        "properties": {
+          "tableId": { "type": "string" },
+          "accessMode": { "type": "string", "enum": ["READ_ONLY", "READ_WRITE"] },
+          "columnsUsed": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "allowedFiles": {
+      "type": "array",
+      "description": "本次需求允許新增或修改之檔案路徑清單",
+      "items": {
+        "type": "object",
+        "required": ["path", "layer", "action", "reason"],
+        "properties": {
+          "path": { "type": "string" },
+          "layer": {
+            "type": "string",
+            "enum": ["CONTROLLER", "SERVICE", "CONVERTER", "DTO", "MAPPER", "ENTITY", "FRONTEND_VIEW", "TEST"]
+          },
+          "action": { "type": "string", "enum": ["CREATE", "MODIFY"] },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "regressionFeatures": {
+      "type": "array",
+      "description": "因共用資料表或共用元件而建議一併執行迴歸測試的功能代號",
+      "items": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}

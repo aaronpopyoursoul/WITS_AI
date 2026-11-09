@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wits-ai.local/schemas/ticket-intake.schema.json",
+  "title": "TicketIntake",
+  "description": "需求單標準輸入格式（適用於新增功能單與既有功能變更單）",
+  "type": "object",
+  "required": [
+    "ticketId",
+    "ticketType",
+    "title",
+    "domainModule",
+    "requesterRole",
+    "priority",
+    "businessBackground",
+    "requestedChanges",
+    "acceptanceHints"
+  ],
+  "properties": {
+    "ticketId": {
+      "type": "string",
+      "pattern": "^(NEW|CR)-[0-9]{4}-[0-9]{3}$",
+      "description": "需求單號，例如 NEW-2026-001 或 CR-2026-001"
+    },
+    "ticketType": {
+      "type": "string",
+      "enum": ["NEW_FEATURE", "CHANGE_REQUEST"],
+      "description": "單據類型：新增功能 (NEW_FEATURE) 或需求變更 (CHANGE_REQUEST)"
+    },
+    "targetFeatureId": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}[0AB][0-9]{4}$",
+      "description": "對應之功能代號，例如 INS01010"
+    },
+    "relatedTableIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^DT[A-Z0-9]{4,8}$"
+      },
+      "description": "關聯之資料表代號清單，例如 [\"DTPOL001\", \"DTCUS002\"]"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 120,
+      "description": "需求單標題"
+    },
+    "domainModule": {
+      "type": "string",
+      "enum": ["POLICY_ADMIN", "POS_CHANGE", "UNDERWRITING", "CLAIMS", "BILLING_BATCH", "PORTAL"],
+      "description": "所屬壽險業務子系統"
+    },
+    "requesterRole": {
+      "type": "string",
+      "description": "需求提出單位或角色（例如：保全科經辦、核保人員、理賠審核人員）"
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["P0_URGENT", "P1_HIGH", "P2_NORMAL", "P3_LOW"]
+    },
+    "businessBackground": {
+      "type": "string",
+      "description": "業務背景與變更原因說明"
+    },
+    "requestedChanges": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" },
+      "description": "具體需求或修改項目列表"
+    },
+    "acceptanceHints": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" },
+      "description": "業務端提供的驗收重點與異常處理條件"
+    }
+  },
+  "additionalProperties": false
+}

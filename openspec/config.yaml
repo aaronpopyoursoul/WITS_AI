@@ -1,0 +1,43 @@
+# 專案規格與開發流水線設定檔
+project:
+  name: insurance-service-platform
+  backend_stack: java17-springboot3-mybatis
+  frontend_stack: vue3-typescript-vite
+
+# 開發與測試規範檔路徑
+rules:
+  - ../docs/rules/00-project-conventions.md
+  - ../docs/rules/01-backend-java.md
+  - ../docs/rules/02-frontend-vue3.md
+  - ../docs/rules/03-testing-workflow.md
+
+# 作業站點與人工簽核設定
+pipeline:
+  event_log: ../logs/pipeline-events.jsonl
+  stations:
+    - id: S1
+      skill: s1-requirement-proposal
+      stage: SSD
+      approval_gate: NONE
+    - id: S2
+      skill: s2-ssd-impact-and-spec
+      stage: SSD
+      approval_gate: GATE_1        # SA / SD 確認影響範圍清單與規格變更內容
+    - id: S3
+      skill: s3-bdd-acceptance-scenarios
+      stage: BDD
+      approval_gate: NONE
+    - id: S4
+      skill: s4-tdd-skeleton-and-tests
+      stage: TDD
+      approval_gate: NONE
+      post_command: lock-tests     # 建立測試後記錄雜湊值，避免實作時誤改測試
+    - id: S5
+      skill: s5-tdd-implementation
+      stage: TDD
+      approval_gate: NONE
+      post_command: verify-all     # 檢查測試檔未更動、分層未違規且測試全數通過
+    - id: S6
+      skill: s6-code-review-and-release
+      stage: RELEASE
+      approval_gate: GATE_2_AND_3  # Tech Lead 程式碼審查簽核 -> QA/PM UAT 驗收歸檔

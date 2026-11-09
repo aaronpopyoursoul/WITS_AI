@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wits-ai.local/schemas/station-log.schema.json",
+  "title": "StationExecutionLog",
+  "description": "各站點與人工簽核關卡執行時間紀錄格式",
+  "type": "object",
+  "required": [
+    "eventId",
+    "ticketId",
+    "featureId",
+    "stationId",
+    "status",
+    "startedAt",
+    "completedAt",
+    "durationSeconds",
+    "outputs",
+    "checkResults"
+  ],
+  "properties": {
+    "eventId": { "type": "string" },
+    "ticketId": { "type": "string" },
+    "featureId": { "type": "string" },
+    "stationId": {
+      "type": "string",
+      "enum": ["S1", "S2", "GATE_1", "S3", "S4", "S5", "S6", "GATE_2", "GATE_3"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["COMPLETED", "WAITING_APPROVAL", "APPROVED", "RETURNED", "BLOCKED"]
+    },
+    "approvalGate": {
+      "type": "string",
+      "enum": ["NONE", "GATE_1", "GATE_2", "GATE_3"]
+    },
+    "reviewer": {
+      "type": "string",
+      "description": "簽核人員角色或姓名"
+    },
+    "startedAt": { "type": "string", "format": "date-time" },
+    "completedAt": { "type": "string", "format": "date-time" },
+    "durationSeconds": { "type": "number", "minimum": 0 },
+    "reworkCount": { "type": "integer", "minimum": 0, "default": 0 },
+    "requiresTableChange": { "type": "boolean", "default": false },
+    "outputs": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "checkResults": {
+      "type": "object",
+      "required": ["namingCheck", "layerIsolationCheck", "tableStructureCheck", "testLockCheck"],
+      "properties": {
+        "namingCheck": { "type": "string", "enum": ["PASS", "FAIL", "NOT_APPLICABLE"] },
+        "layerIsolationCheck": { "type": "string", "enum": ["PASS", "FAIL", "NOT_APPLICABLE"] },
+        "tableStructureCheck": { "type": "string", "enum": ["PASS", "FAIL", "NEEDS_APPROVAL", "NOT_APPLICABLE"] },
+        "testLockCheck": { "type": "string", "enum": ["PASS", "FAIL", "NOT_APPLICABLE"] }
+      }
+    },
+    "note": { "type": "string" }
+  },
+  "additionalProperties": false
+}

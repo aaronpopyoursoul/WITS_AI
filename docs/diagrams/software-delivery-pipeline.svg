@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="975" viewBox="0 0 1900 975">
+<defs>
+  <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+    <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.07"/>
+  </filter>
+  <marker id="arrow-0284C7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0284C7"/></marker>
+  <marker id="arrow-059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#059669"/></marker>
+  <marker id="arrow-0D9488" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0D9488"/></marker>
+  <marker id="arrow-16A34A" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#16A34A"/></marker>
+  <marker id="arrow-4F46E5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#4F46E5"/></marker>
+  <marker id="arrow-7C3AED" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#7C3AED"/></marker>
+  <marker id="arrow-D97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#D97706"/></marker>
+  <marker id="arrow-DC2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#DC2626"/></marker>
+</defs>
+<rect x="0" y="0" width="1900" height="975" fill="#F1F5F9"/>
+<rect x="25" y="18" width="1850" height="76" rx="10" fill="#1E293B" stroke="#1E293B" stroke-width="1.8" filter="url(#cardShadow)"/>
+<text x="37" y="44" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="21" font-weight="700" fill="#38BDF8">軟體開發與需求變更交付流水線作業總覽（OpenSpec × SSD → BDD → TDD）</text>
+<text x="37" y="73" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="13" font-weight="500" fill="#E2E8F0">標準作業順序：需求整理 → 影響分析與規格撰寫 → 驗收情境產出 → 建立單元測試並鎖定 → 商業邏輯實作 → 審查與驗收歸檔</text>
+<rect x="25" y="108" width="1850" height="160" rx="10.0" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.8"/>
+<text x="41" y="132" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#1E3A8A">第一層：專案開發規範與系統現況規格目錄</text>
+<text x="1857" y="132" text-anchor="end" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#2563EB">各站點作業時共同參照的命名規則、資料字典與現況規格書</text>
+<rect x="48" y="150" width="560" height="100" rx="10.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8" filter="url(#cardShadow)"/>
+<rect x="60" y="160" width="195.0" height="20" rx="4" fill="#1D4ED8"/>
+<text x="157.5" y="174" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">開發與測試規範 (docs/rules/)</text>
+<text x="60" y="197" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#1E3A8A">編號對應與後端 / 前端 / 測試作業規範</text>
+<text x="60" y="219" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="12" font-weight="500" fill="#334155">• 編號對應：需求單號 ↔ 功能代號 (INS01010) ↔ 資料表代號 (DTPOL001)</text>
+<text x="60" y="238.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="12" font-weight="500" fill="#334155">• 分層規定：Controller / Service 統一使用 DTO，透過 Converter 轉換 Entity</text>
+<rect x="645" y="150" width="610" height="100" rx="10.0" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" filter="url(#cardShadow)"/>
+<rect x="657" y="160" width="222.2" height="20" rx="4" fill="#0369A1"/>
+<text x="768.1" y="174" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">系統現況規格書 (openspec/specs/)</text>
+<text x="657" y="197" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#0C4A6E">目前線上系統功能規格書 &amp; 資料字典</text>
+<text x="657" y="219" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="12" font-weight="500" fill="#334155">• 存放各功能現況規格 (spec.md) 與業務欄位對照表 (data-dictionary.md)</text>
+<text x="657" y="238.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="12" font-weight="500" fill="#334155">• 站點 2 讀取現況分析變更差異；站點 6 於 UAT 驗收後將變更內容合併回主規格</text>
+<rect x="1292" y="150" width="560" height="100" rx="10.0" fill="#FFFFFF" stroke="#6366F1" stroke-width="1.8" filter="url(#cardShadow)"/>
+<rect x="1304" y="160" width="177.0" height="20" rx="4" fill="#4F46E5"/>
+<text x="1392.5" y="174" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">執行紀錄與時程統計 (logs/)</text>
+<text x="1304" y="197" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#312E81">站點執行紀錄檔 (pipeline-events.jsonl)</text>
+<text x="1304" y="219" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="12" font-weight="500" fill="#334155">• 記錄各站點與人工簽核關卡的開始時間、完成時間與退件修改次數</text>
+<text x="1304" y="238.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="12" font-weight="500" fill="#334155">• 可執行 pipeline_tool.py summary-report 查看處理時程與一次通過比例</text>
+<rect x="25" y="312" width="1850" height="400" rx="10.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+<text x="41" y="336" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#0F172A">第二層：六大標準作業站點（每張需求單於 openspec/changes/&lt;單號&gt;/ 獨立目錄依序推進）</text>
+<rect x="45" y="362" width="175" height="140" rx="10.0" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8" filter="url(#cardShadow)"/>
+<rect x="57" y="372" width="79.2" height="20" rx="4" fill="#059669"/>
+<text x="96.6" y="386" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">輸入來源 A</text>
+<text x="57" y="409" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#065F46">新增功能單</text>
+<text x="57" y="431" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">NEW-2026-xxx</text>
+<text x="57" y="449.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 新增業務畫面或 API</text>
+<text x="57" y="468.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 填寫 ticket.yaml</text>
+<text x="57" y="486.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 提出角色：PM / 業務</text>
+<rect x="45" y="532" width="175" height="144" rx="10.0" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.8" filter="url(#cardShadow)"/>
+<rect x="57" y="542" width="79.2" height="20" rx="4" fill="#D97706"/>
+<text x="96.6" y="556" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">輸入來源 B</text>
+<text x="57" y="579" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#92400E">需求變更單</text>
+<text x="57" y="601" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">CR-2026-xxx</text>
+<text x="57" y="619.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 既有功能規則或欄位調整</text>
+<text x="57" y="638.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 填寫 ticket.yaml</text>
+<text x="57" y="656.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 提出角色：PM / 業務</text>
+<rect x="255" y="370" width="230" height="304" rx="10.0" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.8" filter="url(#cardShadow)"/>
+<rect x="267" y="380" width="140.6" height="20" rx="4" fill="#0284C7"/>
+<text x="337.3" y="394" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">站點 1｜SSD 需求整理</text>
+<text x="267" y="417" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#0C4A6E">s1-requirement-proposal</text>
+<text x="267" y="439" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">【需求單整理與範圍確認】</text>
+<text x="267" y="457.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 對照資料字典統一業務名詞</text>
+<text x="267" y="476.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 區分本次處理與排除範圍</text>
+<text x="267" y="494.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 確認對應功能與資料表代號</text>
+<text x="267" y="513.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 初判現有資料表欄位是否足夠</text>
+<text x="267" y="531.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">───────────────</text>
+<text x="267" y="550.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">產出檔案：</text>
+<text x="267" y="568.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">changes/&lt;單號&gt;/proposal.md</text>
+<text x="267" y="587.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">負責角色：PM / SA</text>
+<rect x="520" y="370" width="245" height="304" rx="10.0" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.8" filter="url(#cardShadow)"/>
+<rect x="532" y="380" width="140.6" height="20" rx="4" fill="#0284C7"/>
+<text x="602.3" y="394" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">站點 2｜SSD 規格設計</text>
+<text x="532" y="417" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#0C4A6E">s2-ssd-impact-and-spec</text>
+<text x="532" y="439" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">【影響範圍分析與規格撰寫】</text>
+<text x="532" y="457.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 搜尋關聯程式與共用資料表功能</text>
+<text x="532" y="476.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 列出允許新增或修改的檔案清單</text>
+<text x="532" y="494.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 撰寫 DTO 欄位與商業規則變更</text>
+<text x="532" y="513.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 如需改表結構另提異動申請單</text>
+<text x="532" y="531.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">───────────────</text>
+<text x="532" y="550.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">產出檔案：</text>
+<text x="532" y="568.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">impact-report.json</text>
+<text x="532" y="587.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">spec-delta.md</text>
+<text x="532" y="605.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">負責角色：SA / SD</text>
+<rect x="800" y="370" width="240" height="304" rx="10.0" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.8" filter="url(#cardShadow)"/>
+<rect x="812" y="380" width="140.6" height="20" rx="4" fill="#7C3AED"/>
+<text x="882.3" y="394" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">站點 3｜BDD 驗收情境</text>
+<text x="812" y="417" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#4C1D95">s3-bdd-acceptance-scenarios</text>
+<text x="812" y="439" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">【BDD 驗收測試情境產出】</text>
+<text x="812" y="457.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 將簽核規格轉為可執行測試情境</text>
+<text x="812" y="476.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 英文關鍵字搭配繁體中文步驟</text>
+<text x="812" y="494.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 涵蓋正常、邊界、權限與衝突情境</text>
+<text x="812" y="513.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 對應前端畫面 data-testid 屬性</text>
+<text x="812" y="531.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">───────────────</text>
+<text x="812" y="550.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">產出檔案：</text>
+<text x="812" y="568.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">bdd/&lt;FeatureID&gt;.feature</text>
+<text x="812" y="587.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">Cucumber / Playwright 測試骨架</text>
+<text x="812" y="605.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">負責角色：QA / SA</text>
+<rect x="1075" y="370" width="245" height="304" rx="10.0" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.8" filter="url(#cardShadow)"/>
+<rect x="1087" y="380" width="140.6" height="20" rx="4" fill="#DC2626"/>
+<text x="1157.3" y="394" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">站點 4｜TDD 建立測試</text>
+<text x="1087" y="417" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#991B1B">s4-tdd-skeleton-and-tests</text>
+<text x="1087" y="439" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">【程式骨架與單元測試建立】</text>
+<text x="1087" y="457.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 建立 DTO/Converter/Service 空殼</text>
+<text x="1087" y="476.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 撰寫完整的 JUnit 5 單元測試</text>
+<text x="1087" y="494.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 確認編譯通過且測試未通過(紅燈)</text>
+<text x="1087" y="513.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 記錄測試檔雜湊值避免後續誤改</text>
+<text x="1087" y="531.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">───────────────</text>
+<text x="1087" y="550.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">產出檔案：</text>
+<text x="1087" y="568.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">Java 空骨架 + *Test.java</text>
+<text x="1087" y="587.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">tdd/test-lock.json</text>
+<text x="1087" y="605.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">負責角色：PG</text>
+<rect x="1355" y="370" width="240" height="304" rx="10.0" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.8" filter="url(#cardShadow)"/>
+<rect x="1367" y="380" width="140.6" height="20" rx="4" fill="#16A34A"/>
+<text x="1437.3" y="394" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">站點 5｜TDD 程式實作</text>
+<text x="1367" y="417" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#14532D">s5-tdd-implementation</text>
+<text x="1367" y="439" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">【商業邏輯實作與測試通過】</text>
+<text x="1367" y="457.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 保持測試檔不變，實作正式程式</text>
+<text x="1367" y="476.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 完成 Converter 代碼與遮罩轉換</text>
+<text x="1367" y="494.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 完成 Service 規則與 Vue3 畫面</text>
+<text x="1367" y="513.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 執行 verify-lock 與分層檢查</text>
+<text x="1367" y="531.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">───────────────</text>
+<text x="1367" y="550.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">產出檔案：</text>
+<text x="1367" y="568.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">通過全部測試之前後端程式碼</text>
+<text x="1367" y="587.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">覆蓋率 ≥ 80% 測試結果</text>
+<text x="1367" y="605.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">負責角色：PG</text>
+<rect x="1630" y="370" width="225" height="304" rx="10.0" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.8" filter="url(#cardShadow)"/>
+<rect x="1642" y="380" width="124.8" height="20" rx="4" fill="#0F766E"/>
+<text x="1704.4" y="394" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">站點 6｜審查與歸檔</text>
+<text x="1642" y="417" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#134E4A">s6-code-review-and-release</text>
+<text x="1642" y="439" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">【程式碼審查與上線歸檔】</text>
+<text x="1642" y="457.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 核對規格、測試情境與程式差異</text>
+<text x="1642" y="476.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• CI/CD 打包並匯出測試報告</text>
+<text x="1642" y="494.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• UAT 驗收通過後更新現況規格書</text>
+<text x="1642" y="513.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 將本單變更目錄移入 archive/</text>
+<text x="1642" y="531.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">───────────────</text>
+<text x="1642" y="550.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">產出檔案：</text>
+<text x="1642" y="568.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">review-report.md</text>
+<text x="1642" y="587.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">更新 specs/ 主規格與統計表</text>
+<text x="1642" y="605.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">負責角色：Tech Lead / QA</text>
+<rect x="25" y="756" width="1850" height="196" rx="10.0" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.8"/>
+<text x="41" y="780" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#92400E">第三層：關鍵人工確認與簽核關卡（Gate 1 ～ Gate 3）</text>
+<text x="1857" y="780" text-anchor="end" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#B45309">重要規格範圍、程式碼品質與 UAT 驗收皆經對應角色確認簽核</text>
+<rect x="480" y="800" width="380" height="132" rx="10.0" fill="#FFFFFF" stroke="#D97706" stroke-width="2.2" filter="url(#cardShadow)"/>
+<rect x="492" y="810" width="201.8" height="20" rx="4" fill="#D97706"/>
+<text x="592.9" y="824" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">人工關卡 Gate 1｜SA / SD 簽核</text>
+<text x="492" y="847" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#78350F">規格與影響範圍確認</text>
+<text x="492" y="869" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 確認允許修改檔案清單無遺漏、商業規則清楚無誤</text>
+<text x="492" y="887.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 若需修改資料表結構，須先完成異動申請審核</text>
+<text x="492" y="906.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 確認通過後方可進入站點 3 撰寫驗收測試情境</text>
+<rect x="1145" y="800" width="355" height="132" rx="10.0" fill="#FFFFFF" stroke="#D97706" stroke-width="2.2" filter="url(#cardShadow)"/>
+<rect x="1157" y="810" width="215.4" height="20" rx="4" fill="#D97706"/>
+<text x="1264.7" y="824" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">人工關卡 Gate 2｜Tech Lead 簽核</text>
+<text x="1157" y="847" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#78350F">程式碼審查與合併確認</text>
+<text x="1157" y="869" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 審閱 review-report.md，確認無 [BLOCKER] 待修問題</text>
+<text x="1157" y="887.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 確認遵守 DTO/Entity 分層隔離、資安檢查與測試鎖定</text>
+<text x="1157" y="906.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 簽核通過後合併分支並部署至 SIT / UAT 測試環境</text>
+<rect x="1530" y="800" width="325" height="132" rx="10.0" fill="#ECFDF5" stroke="#059669" stroke-width="2.2" filter="url(#cardShadow)"/>
+<rect x="1542" y="810" width="201.8" height="20" rx="4" fill="#059669"/>
+<text x="1642.9" y="824" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">人工關卡 Gate 3｜QA / PM 簽核</text>
+<text x="1542" y="847" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#064E3B">UAT 測試驗收與規格歸檔確認</text>
+<text x="1542" y="869" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 依據 Cucumber 與 Playwright 測試報告完成驗收</text>
+<text x="1542" y="887.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 驗收通過後將規格差異合併更新至 openspec/specs/</text>
+<text x="1542" y="906.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 完成需求單結案歸檔</text>
+<polyline points="220.0,432.0 255.0,432.0" fill="none" stroke="#059669" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-059669)"/>
+<polyline points="220.0,604.0 255.0,604.0" fill="none" stroke="#D97706" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-D97706)"/>
+<polyline points="485.0,522.0 520.0,522.0" fill="none" stroke="#0284C7" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-0284C7)"/>
+<polyline points="642.0,674.0 642.0,800.0" fill="none" stroke="#D97706" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-D97706)"/>
+<rect x="609.6" y="723.5" width="64.8" height="20" rx="4" fill="#FFFFFF" stroke="#D97706" stroke-width="1.2"/>
+<text x="642.0" y="737.5" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11" font-weight="700" fill="#D97706">送請確認</text>
+<polyline points="782.0,800.0 782.0,522.0 800.0,522.0" fill="none" stroke="#059669" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-059669)"/>
+<rect x="749.6" y="723.5" width="64.8" height="20" rx="4" fill="#FFFFFF" stroke="#059669" stroke-width="1.2"/>
+<text x="782.0" y="737.5" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11" font-weight="700" fill="#059669">簽核通過</text>
+<polyline points="1040.0,522.0 1075.0,522.0" fill="none" stroke="#7C3AED" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-7C3AED)"/>
+<polyline points="1320.0,522.0 1355.0,522.0" fill="none" stroke="#DC2626" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-DC2626)"/>
+<polyline points="1595.0,522.0 1630.0,522.0" fill="none" stroke="#16A34A" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-16A34A)"/>
+<polyline points="1675.0,674.0 1675.0,734.0 1345.0,734.0 1345.0,800.0" fill="none" stroke="#D97706" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-D97706)"/>
+<rect x="1487.6" y="723.5" width="64.8" height="20" rx="4" fill="#FFFFFF" stroke="#D97706" stroke-width="1.2"/>
+<text x="1520.0" y="737.5" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11" font-weight="700" fill="#D97706">提交審查</text>
+<polyline points="1225.0,800.0 1225.0,734.0 1475.0,734.0 1475.0,674.0" fill="none" stroke="#DC2626" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,4" marker-end="url(#arrow-DC2626)"/>
+<rect x="1104.3" y="723.5" width="101.4" height="20" rx="4" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.2"/>
+<text x="1155.0" y="737.5" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11" font-weight="700" fill="#DC2626">未通過退回修改</text>
+<polyline points="1500.0,866.0 1530.0,866.0" fill="none" stroke="#059669" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-059669)"/>
+<polyline points="1765.0,800.0 1765.0,674.0" fill="none" stroke="#059669" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-059669)"/>
+<rect x="1732.6" y="723.5" width="64.8" height="20" rx="4" fill="#FFFFFF" stroke="#059669" stroke-width="1.2"/>
+<text x="1765.0" y="737.5" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11" font-weight="700" fill="#059669">驗收完成</text>
+<polyline points="690.0,250.0 690.0,290.0 642.0,290.0 642.0,370.0" fill="none" stroke="#0284C7" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,4" marker-end="url(#arrow-0284C7)"/>
+<rect x="550.4" y="279.5" width="89.2" height="20" rx="4" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.2"/>
+<text x="595.0" y="293.5" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11" font-weight="700" fill="#0284C7">讀取現況規格</text>
+<polyline points="1715.0,370.0 1715.0,290.0 1120.0,290.0 1120.0,250.0" fill="none" stroke="#0D9488" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-0D9488)"/>
+<rect x="1301.6" y="279.5" width="186.8" height="20" rx="4" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.2"/>
+<text x="1395.0" y="293.5" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11" font-weight="700" fill="#0D9488">驗收後合併更新系統現況規格書</text>
+<polyline points="1812.0,370.0 1812.0,250.0" fill="none" stroke="#4F46E5" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,4" marker-end="url(#arrow-4F46E5)"/>
+<rect x="1767.4" y="279.5" width="89.2" height="20" rx="4" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.2"/>
+<text x="1812.0" y="293.5" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11" font-weight="700" fill="#4F46E5">寫入時間紀錄</text>
+</svg>

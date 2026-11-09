@@ -1,0 +1,15 @@
+# 需求單輸入檔（格式請參照 schemas/ticket-intake.schema.json）
+ticketId: "{{TICKET_ID}}"
+ticketType: "{{TICKET_TYPE}}"
+targetFeatureId: "{{FEATURE_ID}}"
+relatedTableIds:
+  - DTPOL001
+title: "{{TITLE}}"
+domainModule: POS_CHANGE
+requesterRole: 保全科經辦人員
+priority: P2_NORMAL
+businessBackground: "請填寫業務背景與目前遇到的問題說明"
+requestedChanges:
+  - "請條列本次新增或修改的功能項目"
+acceptanceHints:
+  - "請條列業務端期望的驗收條件與異常處理方式"
