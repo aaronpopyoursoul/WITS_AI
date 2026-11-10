@@ -1,0 +1,76 @@
+{
+  "ticketId": "NEW-2026-001",
+  "featureId": "POS02010",
+  "complexity": "MEDIUM",
+  "requiresTableChange": false,
+  "affectedTables": [
+    {
+      "tableId": "DTPOL001",
+      "accessMode": "READ_ONLY",
+      "columnsUsed": ["pol_no", "pol_sts_cd", "ins_id_no"]
+    },
+    {
+      "tableId": "DTPAY003",
+      "accessMode": "READ_WRITE",
+      "columnsUsed": ["pol_no", "bnk_cd", "acct_no", "auth_sts_cd", "dda_lmt_amt", "upd_usr_id", "upd_ts"]
+    },
+    {
+      "tableId": "DTAUD009",
+      "accessMode": "READ_WRITE",
+      "columnsUsed": ["aud_id", "pol_no", "chg_type", "before_json", "after_json", "opr_usr_id", "created_at"]
+    }
+  ],
+  "allowedFiles": [
+    {
+      "path": "backend/src/main/java/com/company/insurance/pos/dto/BillingAuthReqDto.java",
+      "layer": "DTO",
+      "action": "CREATE",
+      "reason": "定義續期扣款授權更新請求欄位"
+    },
+    {
+      "path": "backend/src/main/java/com/company/insurance/pos/dto/BillingAuthRespDto.java",
+      "layer": "DTO",
+      "action": "CREATE",
+      "reason": "定義續期扣款授權查詢與更新回應欄位"
+    },
+    {
+      "path": "backend/src/main/java/com/company/insurance/pos/converter/BillingAuthConverter.java",
+      "layer": "CONVERTER",
+      "action": "CREATE",
+      "reason": "隔離 DTPOL001/DTPAY003 Entity 並處理身分證與銀行帳號遮罩"
+    },
+    {
+      "path": "backend/src/main/java/com/company/insurance/pos/service/POS02010Service.java",
+      "layer": "SERVICE",
+      "action": "CREATE",
+      "reason": "定義 POS02010 服務介面"
+    },
+    {
+      "path": "backend/src/main/java/com/company/insurance/pos/service/impl/POS02010ServiceImpl.java",
+      "layer": "SERVICE",
+      "action": "CREATE",
+      "reason": "實作狀態檢查、帳號格式檢查與稽核寫入"
+    },
+    {
+      "path": "backend/src/main/java/com/company/insurance/pos/controller/POS02010Controller.java",
+      "layer": "CONTROLLER",
+      "action": "CREATE",
+      "reason": "提供 GET/PUT /api/v1/policies/{policyNo}/billing-auth 端點"
+    },
+    {
+      "path": "frontend/src/views/POS02010View.vue",
+      "layer": "FRONTEND_VIEW",
+      "action": "CREATE",
+      "reason": "建立續期扣款帳號授權前端操作頁面"
+    },
+    {
+      "path": "frontend/src/composables/usePOS02010.ts",
+      "layer": "FRONTEND_COMPOSABLE",
+      "action": "CREATE",
+      "reason": "抽離 POS02010 API 呼叫與響應式狀態管理"
+    }
+  ],
+  "regressionFeatures": [
+    "INS01010"
+  ]
+}

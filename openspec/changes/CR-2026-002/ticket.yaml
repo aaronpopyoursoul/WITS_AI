@@ -1,0 +1,22 @@
+ticketId: CR-2026-002
+ticketType: CHANGE_REQUEST
+targetFeatureId: POS02010
+relatedTableIds:
+  - DTPOL001
+  - DTPAY003
+  - DTAUD009
+title: "客戶訪談轉入：單筆扣款限額達拾萬元以上自動轉待主管覆核"
+domainModule: POS_CHANGE
+requesterRole: 保費帳務科與保全科經辦
+priority: P1_HIGH
+businessBackground: >
+  依據輸入來源 A（2026-11-10 保費帳務科與內控稽核訪談紀錄），為降低高額扣款授權作業風險，
+  當保戶設定之單筆自動扣款上限金額 (ddaLimitAmount) 達新臺幣 100,000 元（含）以上時，
+  不可直接生效，須自動將授權狀態設為待主管覆核 (PENDING_REVIEW) 並於前端畫面顯示覆核提醒。
+requestedChanges:
+  - "新增商業規則 BR-POS02010-05：當 ddaLimitAmount >= 100000 時，強制將 authStatus 設為 PENDING_REVIEW (auth_sts_cd='P')。"
+  - "BillingAuthRespDto 新增布林欄位 requiresManagerApproval，當金額 >= 100000 時回傳 true。"
+  - "前端 POS02010View.vue 於 requiresManagerApproval=true 時顯示 data-testid='pos02010-manager-approval-alert' 提示框。"
+acceptanceHints:
+  - "單筆扣款限額為 50,000 元時，更新後 authStatus 為 ACTIVE 且 requiresManagerApproval 為 false。"
+  - "單筆扣款限額為 100,000 元（含）以上時，更新後 authStatus 為 PENDING_REVIEW 且 requiresManagerApproval 為 true，前端顯示覆核提醒框。"

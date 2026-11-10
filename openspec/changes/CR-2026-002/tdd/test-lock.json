@@ -1,0 +1,12 @@
+{
+  "ticketId": "CR-2026-002",
+  "lockedAt": "2026-11-10T15:20:04+08:00",
+  "fileCount": 5,
+  "hashes": {
+    "openspec/changes/CR-2026-002/bdd/POS02010.feature": "c93b5cf87d4f6190c190ce0f695428309eef17a33f34be88c30ac723e26de8d7",
+    "/Users/aaron/project2026/WITS_AI/backend/src/test/java/com/company/insurance/pos/converter/BillingAuthConverterTest.java": "698f76417826a1193409f87602e0cc81484fff9b783ca80460e2f57660a930a2",
+    "/Users/aaron/project2026/WITS_AI/backend/src/test/java/com/company/insurance/pos/service/INS01010ServiceTest.java": "1b6d094d152fbef4cb11308385d2e008d5b7e61bdd826328dbe9465a1564b302",
+    "/Users/aaron/project2026/WITS_AI/backend/src/test/java/com/company/insurance/pos/service/POS02010ServiceTest.java": "72dca985ee22090492ef4eec0a416c5bf0c6d6dfc8a045db3db32e1f788aa7be",
+    "/Users/aaron/project2026/WITS_AI/backend/src/test/java/com/company/insurance/pos/bdd/POS02010StepDefs.java": "3490936100da1d4f77dfa50ce5101d8fd5d973a8f4b2af9d069378b89b8b0461"
+  }
+}

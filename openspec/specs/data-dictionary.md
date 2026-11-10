@@ -37,7 +37,19 @@
 | `upd_usr_id` | `VARCHAR(20)` | `updatedBy` | 最後修改人員員工編號，由後端登入狀態取得，不接受前端傳入。 |
 | `upd_ts` | `TIMESTAMP` | `updatedAt` | 最後修改時間（同時用於修改時的樂觀鎖比對，避免多人同時覆寫）。 |
 
-### 2.3 `DTAUD009` — 保全變更稽核紀錄檔
+### 2.3 `DTPAY003` — 續期扣款授權檔
+
+| 資料庫欄位名 | 資料型別 | DTO 屬性名 (camelCase) | 欄位說明與轉換規則 |
+| :--- | :--- | :--- | :--- |
+| `pol_no` | `VARCHAR(16)` | `policyNo` | 保單號碼（對應 `DTPOL001.pol_no`）。 |
+| `bnk_cd` | `CHAR(3)` | `bankCode` | 扣款銀行總行代號（3 碼數字，如 `"812"`、`"004"`）。 |
+| `acct_no` | `VARCHAR(16)` | `maskedAccountNo` | 扣款銀行帳號（10～14 碼數字）。回傳前端與寫入稽核紀錄時，須於 `BillingAuthConverter` 僅保留前 4 碼與後 4 碼，中間遮罩為 `****`（如 `1234****9012`）。 |
+| `auth_sts_cd` | `CHAR(1)` | `authStatus` | 扣款授權狀態代碼。於 `BillingAuthConverter` 轉換：<br>• `"A"` → `ACTIVE`（已生效）<br>• `"P"` → `PENDING_REVIEW`（待主管覆核）<br>• `"R"` → `REJECTED`（核印退件） |
+| `dda_lmt_amt` | `NUMERIC(12,2)` | `ddaLimitAmount` | 單筆自動扣款授權上限金額（新臺幣元）。 |
+| `upd_usr_id` | `VARCHAR(20)` | `updatedBy` | 最後修改人員員工編號。 |
+| `upd_ts` | `TIMESTAMP` | `updatedAt` | 最後修改時間（同時用於修改時的樂觀鎖比對）。 |
+
+### 2.4 `DTAUD009` — 保全變更稽核紀錄檔
 
 | 資料庫欄位名 | 資料型別 | DTO 屬性名 (camelCase) | 欄位說明與轉換規則 |
 | :--- | :--- | :--- | :--- |

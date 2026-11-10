@@ -1,0 +1,53 @@
+{
+  "ticketId": "CR-2026-002",
+  "featureId": "POS02010",
+  "complexity": "MEDIUM",
+  "requiresTableChange": false,
+  "affectedTables": [
+    {
+      "tableId": "DTPOL001",
+      "accessMode": "READ_ONLY",
+      "columnsUsed": ["pol_no", "pol_sts_cd", "ins_id_no"]
+    },
+    {
+      "tableId": "DTPAY003",
+      "accessMode": "READ_WRITE",
+      "columnsUsed": ["pol_no", "bnk_cd", "acct_no", "auth_sts_cd", "dda_lmt_amt", "upd_usr_id", "upd_ts"]
+    },
+    {
+      "tableId": "DTAUD009",
+      "accessMode": "READ_WRITE",
+      "columnsUsed": ["aud_id", "pol_no", "chg_type", "before_json", "after_json", "opr_usr_id", "created_at"]
+    }
+  ],
+  "allowedFiles": [
+    {
+      "path": "backend/src/main/java/com/company/insurance/pos/dto/BillingAuthRespDto.java",
+      "layer": "DTO",
+      "action": "MODIFY",
+      "reason": "新增 boolean requiresManagerApproval 屬性"
+    },
+    {
+      "path": "backend/src/main/java/com/company/insurance/pos/converter/BillingAuthConverter.java",
+      "layer": "CONVERTER",
+      "action": "MODIFY",
+      "reason": "判斷 dda_lmt_amt >= 100000 並轉換為 requiresManagerApproval=true"
+    },
+    {
+      "path": "backend/src/main/java/com/company/insurance/pos/service/impl/POS02010ServiceImpl.java",
+      "layer": "SERVICE",
+      "action": "MODIFY",
+      "reason": "實作 BR-POS02010-05 高額扣款自動轉為 PENDING_REVIEW"
+    },
+    {
+      "path": "frontend/src/views/POS02010View.vue",
+      "layer": "FRONTEND_VIEW",
+      "action": "MODIFY",
+      "reason": "顯示高額扣款待主管覆核提示框 (data-testid=pos02010-manager-approval-alert)"
+    }
+  ],
+  "regressionFeatures": [
+    "INS01010",
+    "INSB0010"
+  ]
+}

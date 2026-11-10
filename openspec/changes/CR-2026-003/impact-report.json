@@ -1,0 +1,46 @@
+{
+  "ticketId": "CR-2026-003",
+  "featureId": "POS02010",
+  "complexity": "LOW",
+  "requiresTableChange": false,
+  "affectedTables": [
+    {
+      "tableId": "DTPOL001",
+      "accessMode": "READ_ONLY",
+      "columnsUsed": ["pol_no", "pol_sts_cd", "ins_id_no"]
+    },
+    {
+      "tableId": "DTPAY003",
+      "accessMode": "READ_WRITE",
+      "columnsUsed": ["pol_no", "bnk_cd", "acct_no", "auth_sts_cd", "dda_lmt_amt", "upd_usr_id", "upd_ts"]
+    },
+    {
+      "tableId": "DTAUD009",
+      "accessMode": "READ_WRITE",
+      "columnsUsed": ["aud_id", "pol_no", "chg_type", "before_json", "after_json", "opr_usr_id", "created_at"]
+    }
+  ],
+  "allowedFiles": [
+    {
+      "path": "backend/src/main/java/com/company/insurance/pos/converter/BillingAuthConverter.java",
+      "layer": "CONVERTER",
+      "action": "MODIFY",
+      "reason": "停效保單設定 remindReinstatement=true"
+    },
+    {
+      "path": "backend/src/main/java/com/company/insurance/pos/service/impl/POS02010ServiceImpl.java",
+      "layer": "SERVICE",
+      "action": "MODIFY",
+      "reason": "確認停效保單允許變更扣款授權並透過 Converter 回傳提醒旗標"
+    },
+    {
+      "path": "frontend/src/views/POS02010View.vue",
+      "layer": "FRONTEND_VIEW",
+      "action": "MODIFY",
+      "reason": "顯示停效保單復效提醒框 (data-testid=pos02010-reinstatement-alert)"
+    }
+  ],
+  "regressionFeatures": [
+    "INS01010"
+  ]
+}

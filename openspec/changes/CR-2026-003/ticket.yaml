@@ -1,0 +1,21 @@
+ticketId: CR-2026-003
+ticketType: CHANGE_REQUEST
+targetFeatureId: POS02010
+relatedTableIds:
+  - DTPOL001
+  - DTPAY003
+  - DTAUD009
+title: "客戶需求文件轉入：停效保單變更扣款帳號同步回傳復效提醒與架構防呆驗證"
+domainModule: POS_CHANGE
+requesterRole: 業務通路部與保全科經辦
+priority: P1_HIGH
+businessBackground: >
+  由輸入來源 A（客戶需求文件 DOC-A-20261110-003）轉入。當停效 (LAPSED) 保單更新續期扣款授權帳號時，
+  需同步回傳 remindReinstatement=true 提醒經辦引導保戶辦理復效。同時本單用於驗證站點 4 測試鎖定與站點 5 分層隔離防呆機制。
+requestedChanges:
+  - "確認停效保單 (LAPSED) 更新續期扣款帳號時，BillingAuthRespDto 回傳 remindReinstatement=true。"
+  - "駁回原始文件中直接修改 DTPAY003 資料表結構之要求，維持 requiresTableChange=false。"
+  - "通過站點 5 verify-lock 與 verify-layers 自動化防呆檢查。"
+acceptanceHints:
+  - "停效保單更新扣款帳號成功時，remindReinstatement 為 true，畫面顯示復效提醒框。"
+  - "若開發期間誤改鎖定之測試檔或於 Service 直接 import Entity，流水線工具須立即攔截並報錯。"
