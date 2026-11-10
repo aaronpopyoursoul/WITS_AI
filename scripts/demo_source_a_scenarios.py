@@ -22,6 +22,20 @@ TRAP_ENTITY_MARKER = "import com.company.insurance.pos.entity.DTPAY003Entity; //
 TRAP_TEST_MARKER = "// [DEMO-TRAP] 工程師於 S5 偷改測試條件使紅燈變綠燈\n"
 
 
+def run_maven_tests() -> int:
+    """使用本機 OpenJDK 與 Maven 離線執行 JUnit 5 單元測試與迴歸測試。"""
+    import os
+    env = os.environ.copy()
+    jdk_home = "/opt/homebrew/Cellar/openjdk/25.0.2/libexec/openjdk.jdk/Contents/Home"
+    if Path(jdk_home).exists():
+        env["JAVA_HOME"] = jdk_home
+        env["PATH"] = f"{jdk_home}/bin:/opt/homebrew/bin:" + env.get("PATH", "")
+    cmd = ["mvn", "-f", "backend/pom.xml", "-o", "test"]
+    print(f"\n$ {' '.join(cmd)}")
+    proc = subprocess.run(cmd, cwd=ROOT_DIR, env=env)
+    return proc.returncode
+
+
 def run_cmd(cmd: list[str]) -> int:
     print(f"\n$ {' '.join(cmd)}")
     proc = subprocess.run(cmd, cwd=ROOT_DIR)
@@ -69,6 +83,7 @@ def main() -> int:
         run_cmd(["python3", "scripts/pipeline_tool.py", "verify-lock", "--ticket", "CR-2026-002"])
         run_cmd(["python3", "scripts/pipeline_tool.py", "verify-lock", "--ticket", "CR-2026-003"])
         run_cmd(["python3", "scripts/pipeline_tool.py", "verify-layers", "--target", "backend/src/main/java"])
+        run_maven_tests()
         run_cmd(["python3", "scripts/pipeline_tool.py", "summary-report", "--file", "logs/pipeline-events.sample.jsonl"])
         return 0
 

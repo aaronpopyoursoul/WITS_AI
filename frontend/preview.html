@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WITS 壽險保全系統 — 輸入來源 A 流水線與畫面預覽 (POS02010 / INS01010)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    h2, h3 { margin-top: 0; }
+    .form-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    input, select, button {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+      color: var(--text);
+      font-size: 14px;
+    }
+    button {
+      cursor: pointer;
+      background: var(--primary);
+      color: #0f172a;
+      font-weight: 700;
+      border: none;
+    }
+    button.secondary {
+      background: #334155;
+      color: var(--text);
+    }
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 12px 0;
+      font-weight: 600;
+    }
+    .alert-warning {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--warning);
+      color: #fcd34d;
+    }
+    .alert-info {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--primary);
+      color: #bae6fd;
+    }
+    .alert-error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+    }
+    .alert-success {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid var(--success);
+      color: #86efac;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th { background: #0b1120; color: var(--muted); }
+    code {
+      background: #0b1120;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #38bdf8;
+      font-size: 12px;
+    }
+    .preset-btns {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <span class="badge">Branch: feat/scenario-source-aaron-demoA</span>
+      <h1 style="margin: 8px 0 0 0; font-size: 22px;">
+        POS02010 續期保費自動扣款帳號授權作業 ＆ 六站點流水線追蹤看板
+      </h1>
+    </div>
+    <div>
+      <label style="font-size: 13px; color: var(--muted);">切換模擬登入角色：</label>
+      <select id="roleSelect" onchange="onRoleChange()">
+        <option value="ROLE_POS_OFFICER">保全櫃檯經辦 (ROLE_POS_OFFICER)</option>
+        <option value="ROLE_CS_VIEWER">客服唯讀查詢 (ROLE_CS_VIEWER)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- 左側：POS02010 實際可操作畫面 -->
+    <div class="card">
+      <h2>1. 前端互動實測畫面 (<code>POS02010View.vue</code>)</h2>
+      <p style="color: var(--muted); font-size: 13px;">
+        點擊下方三個情境按鈕，即可現場體驗「輸入來源 A」三張單據的驗收行為：
+      </p>
+
+      <div class="preset-btns">
+        <button class="secondary" onclick="loadScenario('P20260001', '812', '123456789012', 50000)">
+          情境 A-1：有效保單 P20260001 (5萬元直接生效)
+        </button>
+        <button class="secondary" onclick="loadScenario('P20260002', '004', '987654321098', 120000)">
+          情境 A-2：停效保單 P20260002 (12萬元轉主管覆核+復效提醒)
+        </button>
+        <button class="secondary" onclick="loadScenario('P20260099', '812', '123456789012', 50000)">
+          情境 A-3：已解約保單 P20260099 (422 拒絕變更)
+        </button>
+      </div>
+
+      <div class="form-row">
+        <label>保單號碼：</label>
+        <div style="display: flex; gap: 8px;">
+          <input id="policyNoInput" data-testid="pos02010-policy-no-input" value="P20260001" style="flex:1;" />
+          <button data-testid="pos02010-search-btn" onclick="searchPolicy()">查詢保單</button>
+        </div>
+      </div>
+
+      <div id="alertManagerApproval" data-testid="pos02010-manager-approval-alert" class="alert alert-warning" style="display:none;">
+        ⚠️ 【CR-2026-002 規則 BR-POS02010-05】單筆扣款限額達新臺幣 100,000 元（含）以上，本筆變更已自動轉為「待主管覆核 (PENDING_REVIEW)」。
+      </div>
+
+      <div id="alertReinstatement" data-testid="pos02010-reinstatement-alert" class="alert alert-info" style="display:none;">
+        ℹ️ 【CR-2026-003 規則】此保單目前為「停效 (LAPSED)」狀態，請提醒保戶同步辦理復效作業。
+      </div>
+
+      <div id="alertError" data-testid="pos02010-error-message" class="alert alert-error" style="display:none;"></div>
+      <div id="alertSuccess" class="alert alert-success" style="display:none;"></div>
+
+      <hr style="border-color: var(--border); margin: 16px 0;" />
+
+      <div class="form-row">
+        <label>要保人身分證：</label>
+        <span id="maskedHolderId" data-testid="pos02010-masked-holder-id">A12****789（第 4～7 碼遮罩）</span>
+      </div>
+      <div class="form-row">
+        <label>保單目前狀態：</label>
+        <span id="policyStatusText">EFFECTIVE (01 有效)</span>
+      </div>
+      <div class="form-row">
+        <label>目前授權帳號：</label>
+        <span id="maskedAccountNo" data-testid="pos02010-masked-account-no">1234****9012（狀態：ACTIVE）</span>
+      </div>
+
+      <div class="form-row">
+        <label>扣款銀行代碼：</label>
+        <input id="bankCodeInput" data-testid="pos02010-bank-code-input" value="812" placeholder="3 碼數字" />
+      </div>
+      <div class="form-row">
+        <label>扣款銀行帳號：</label>
+        <input id="accountNoInput" data-testid="pos02010-account-no-input" value="123456789012" placeholder="10~14 碼數字" />
+      </div>
+      <div class="form-row">
+        <label>單筆扣款限額：</label>
+        <input id="limitAmountInput" type="number" data-testid="pos02010-limit-amount-input" value="50000" />
+      </div>
+
+      <div style="text-align: right; margin-top: 16px;">
+        <button id="submitBtn" data-testid="pos02010-submit-btn" onclick="submitAuth()">
+          送出扣款授權變更 (PUT /billing-auth)
+        </button>
+      </div>
+    </div>
+
+    <!-- 右側：各站輸出回饋與回歸 Spec 對照 -->
+    <div class="card">
+      <h2>2. 各站輸出回饋 ＆ 迴歸 Spec 檢視導覽</h2>
+      <p style="color: var(--muted); font-size: 13px;">
+        每一站（S1 ～ S6）的輸入/輸出回饋與最終合併回主規格書的位置如下：
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>站點 / 階段</th>
+            <th>產出與回饋檔案位置</th>
+            <th>說明與檢核重點</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>輸入來源 A</strong></td>
+            <td><code>openspec/changes/&lt;單號&gt;/source-a-raw-input.md</code></td>
+            <td>舊系統綠幕規格、客戶訪談原話、外部需求單</td>
+          </tr>
+          <tr>
+            <td><strong>S1 需求整理</strong></td>
+            <td><code>openspec/changes/&lt;單號&gt;/proposal.md</code></td>
+            <td>對齊 <code>data-dictionary.md</code>，界定 In/Out Scope（駁回亂加欄位）</td>
+          </tr>
+          <tr>
+            <td><strong>S2 影響與規格</strong><br>(含 Gate 1)</td>
+            <td>
+              <code>impact-report.json</code><br>
+              <code>spec-delta.md</code>
+            </td>
+            <td>
+              • <code>allowedFiles</code>：鎖定允許修改檔案<br>
+              • <code>regressionFeatures</code>：標註需迴歸測試的關聯功能（如 <code>INS01010</code>）
+            </td>
+          </tr>
+          <tr>
+            <td><strong>S3 BDD 情境</strong></td>
+            <td><code>bdd/POS02010.feature</code></td>
+            <td>業務與 QA 看得懂的中文 Gherkin 驗收劇本</td>
+          </tr>
+          <tr>
+            <td><strong>S4 TDD 鎖定</strong></td>
+            <td>
+              <code>tdd/test-lock.json</code><br>
+              <code>*Test.java</code>
+            </td>
+            <td>記錄 5 個測試檔 SHA-256 雜湊值，防 S5 偷改測試</td>
+          </tr>
+          <tr>
+            <td><strong>S5 實作與防呆</strong></td>
+            <td>
+              <code>tdd/test-plan.md</code><br>
+              <code>mvn test</code> (8 Tests PASS)
+            </td>
+            <td>通過 <code>verify-lock</code> 與 <code>verify-layers</code> 檢查</td>
+          </tr>
+          <tr>
+            <td><strong>S6 審查與歸檔</strong><br>(回歸 Spec)</td>
+            <td>
+              <code>review-report.md</code><br>
+              <strong><code>openspec/specs/POS02010-billing-auth/spec.md</code></strong>
+            </td>
+            <td>
+              Gate 2/3 簽核後，將 <code>spec-delta.md</code> 正式合併回 <strong><code>openspec/specs/</code> 主規格書</strong>！
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top: 20px;">3. 稽核紀錄表 (<code>DTAUD009</code>) 即時寫入模擬</h3>
+      <table id="auditTable">
+        <thead>
+          <tr>
+            <th>時間</th>
+            <th>保單號碼</th>
+            <th>異動類型</th>
+            <th>修改後快照 (已遮罩)</th>
+            <th>狀態結果</th>
+          </tr>
+        </thead>
+        <tbody id="auditBody">
+          <tr>
+            <td>16:00:00</td>
+            <td>P20260001</td>
+            <td>BILLING_AUTH_UPDATE</td>
+            <td>812:1234****9012 ($50,000)</td>
+            <td>ACTIVE</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const policies = {
+      P20260001: { holderId: 'A12****789', status: 'EFFECTIVE', statusLabel: 'EFFECTIVE (01 有效)', bank: '812', acct: '1234****9012', authStatus: 'ACTIVE', limit: 50000 },
+      P20260002: { holderId: 'B22****789', status: 'LAPSED', statusLabel: 'LAPSED (02 停效)', bank: '004', acct: '9876****1098', authStatus: 'PENDING_REVIEW', limit: 120000 },
+      P20260099: { holderId: 'C19****432', status: 'SURRENDERED', statusLabel: 'SURRENDERED (09 已解約)', bank: '812', acct: '1234****9012', authStatus: 'NONE', limit: 50000 }
+    };
+
+    function maskAcct(raw) {
+      if (!raw || raw.length < 10) return '****';
+      return raw.slice(0, 4) + '****' + raw.slice(-4);
+    }
+
+    function hideAlerts() {
+      document.getElementById('alertManagerApproval').style.display = 'none';
+      document.getElementById('alertReinstatement').style.display = 'none';
+      document.getElementById('alertError').style.display = 'none';
+      document.getElementById('alertSuccess').style.display = 'none';
+    }
+
+    function onRoleChange() {
+      hideAlerts();
+    }
+
+    function loadScenario(polNo, bank, acct, limit) {
+      document.getElementById('policyNoInput').value = polNo;
+      document.getElementById('bankCodeInput').value = bank;
+      document.getElementById('accountNoInput').value = acct;
+      document.getElementById('limitAmountInput').value = limit;
+      searchPolicy();
+      submitAuth();
+    }
+
+    function searchPolicy() {
+      hideAlerts();
+      const polNo = document.getElementById('policyNoInput').value.trim();
+      const data = policies[polNo];
+      if (!data) {
+        const err = document.getElementById('alertError');
+        err.textContent = '❌ HTTP 404 Not Found: 查無保單號碼 ' + polNo;
+        err.style.display = 'block';
+        return;
+      }
+      document.getElementById('maskedHolderId').textContent = data.holderId + '（第 4～7 碼遮罩）';
+      document.getElementById('policyStatusText').textContent = data.statusLabel;
+      document.getElementById('maskedAccountNo').textContent = data.acct + '（狀態：' + data.authStatus + '）';
+    }
+
+    function submitAuth() {
+      hideAlerts();
+      const role = document.getElementById('roleSelect').value;
+      if (role === 'ROLE_CS_VIEWER') {
+        const err = document.getElementById('alertError');
+        err.textContent = '🚫 HTTP 403 Forbidden: 唯讀客服角色 (ROLE_CS_VIEWER) 無權限修改扣款授權！';
+        err.style.display = 'block';
+        return;
+      }
+
+      const polNo = document.getElementById('policyNoInput').value.trim();
+      const data = policies[polNo];
+      if (!data) {
+        searchPolicy();
+        return;
+      }
+
+      if (data.status === 'SURRENDERED') {
+        const err = document.getElementById('alertError');
+        err.textContent = '🚫 HTTP 422 Unprocessable Entity (ERR_POLICY_SURRENDERED): 已解約保單不可辦理續期扣款授權變更！';
+        err.style.display = 'block';
+        return;
+      }
+
+      const bank = document.getElementById('bankCodeInput').value.trim();
+      const acct = document.getElementById('accountNoInput').value.trim();
+      const limit = Number(document.getElementById('limitAmountInput').value);
+
+      if (!/^[0-9]{3}$/.test(bank)) {
+        const err = document.getElementById('alertError');
+        err.textContent = '❌ HTTP 400 Bad Request (ERR_INVALID_BANK_CODE): 銀行代碼須為 3 碼數字';
+        err.style.display = 'block';
+        return;
+      }
+      if (!/^[0-9]{10,14}$/.test(acct)) {
+        const err = document.getElementById('alertError');
+        err.textContent = '❌ HTTP 400 Bad Request (ERR_INVALID_ACCOUNT_NO): 銀行帳號須為 10～14 碼數字';
+        err.style.display = 'block';
+        return;
+      }
+
+      const isHighAmount = limit >= 100000;
+      const newAuthStatus = isHighAmount ? 'PENDING_REVIEW' : 'ACTIVE';
+      const masked = maskAcct(acct);
+
+      data.bank = bank;
+      data.acct = masked;
+      data.authStatus = newAuthStatus;
+      data.limit = limit;
+
+      document.getElementById('maskedAccountNo').textContent = masked + '（狀態：' + newAuthStatus + '）';
+
+      const ok = document.getElementById('alertSuccess');
+      ok.textContent = '✅ HTTP 200 OK：保單 ' + polNo + ' 續期扣款帳號已更新！最新狀態：' + newAuthStatus;
+      ok.style.display = 'block';
+
+      if (isHighAmount) {
+        document.getElementById('alertManagerApproval').style.display = 'block';
+      }
+      if (data.status === 'LAPSED') {
+        document.getElementById('alertReinstatement').style.display = 'block';
+      }
+
+      const tbody = document.getElementById('auditBody');
+      const tr = document.createElement('tr');
+      const now = new Date().toTimeString().slice(0, 8);
+      tr.innerHTML = `<td>${now}</td><td>${polNo}</td><td>BILLING_AUTH_UPDATE</td><td>${bank}:${masked} ($${limit.toLocaleString()})</td><td>${newAuthStatus}</td>`;
+      tbody.insertBefore(tr, tbody.firstChild);
+    }
+  </script>
+</body>
+</html>

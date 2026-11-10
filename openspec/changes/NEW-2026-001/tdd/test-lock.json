@@ -1,12 +1,12 @@
 {
   "ticketId": "NEW-2026-001",
-  "lockedAt": "2026-11-10T15:20:04+08:00",
+  "lockedAt": "2026-11-10T16:03:46+08:00",
   "fileCount": 5,
   "hashes": {
     "openspec/changes/NEW-2026-001/bdd/POS02010.feature": "8d5292483a3489afc8d63f69bfce9843fa7ff9a436d26ce26ef77f11c981b63a",
-    "/Users/aaron/project2026/WITS_AI/backend/src/test/java/com/company/insurance/pos/converter/BillingAuthConverterTest.java": "698f76417826a1193409f87602e0cc81484fff9b783ca80460e2f57660a930a2",
-    "/Users/aaron/project2026/WITS_AI/backend/src/test/java/com/company/insurance/pos/service/INS01010ServiceTest.java": "1b6d094d152fbef4cb11308385d2e008d5b7e61bdd826328dbe9465a1564b302",
-    "/Users/aaron/project2026/WITS_AI/backend/src/test/java/com/company/insurance/pos/service/POS02010ServiceTest.java": "72dca985ee22090492ef4eec0a416c5bf0c6d6dfc8a045db3db32e1f788aa7be",
+    "/Users/aaron/project2026/WITS_AI/backend/src/test/java/com/company/insurance/pos/converter/BillingAuthConverterTest.java": "bcd03a48e6367c86a88a037416d140887b749519c59dd7b0107c690ed965a6f9",
+    "/Users/aaron/project2026/WITS_AI/backend/src/test/java/com/company/insurance/pos/service/INS01010ServiceTest.java": "01dcd0dc71aa4aa0be3fd60c7cabcea392bb029fecec32728aef8e673a56a1ed",
+    "/Users/aaron/project2026/WITS_AI/backend/src/test/java/com/company/insurance/pos/service/POS02010ServiceTest.java": "1a442e6f01d1bf5c3b81d34258ffee8bd22655e71e5b93ae054df7115bb6c1e5",
     "/Users/aaron/project2026/WITS_AI/backend/src/test/java/com/company/insurance/pos/bdd/POS02010StepDefs.java": "3490936100da1d4f77dfa50ce5101d8fd5d973a8f4b2af9d069378b89b8b0461"
   }
 }

@@ -3,8 +3,12 @@ package com.company.insurance.pos.converter;
 import com.company.insurance.pos.dto.BillingAuthRespDto;
 import com.company.insurance.pos.entity.DTPAY003Entity;
 import com.company.insurance.pos.entity.DTPOL001Entity;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 續期扣款授權轉換器單元測試 (BillingAuthConverterTest)
@@ -14,9 +18,8 @@ public class BillingAuthConverterTest {
 
     private final BillingAuthConverter converter = new BillingAuthConverter();
 
-    /**
-     * UT-CONV-01: 驗證要保人身分證第 4～7 碼遮罩與銀行帳號遮罩規則
-     */
+    @Test
+    @DisplayName("UT-CONV-01: 驗證要保人身分證第 4～7 碼遮罩與銀行帳號前4後4遮罩規則")
     public void shouldMaskHolderIdAndBankAccountCorrectly() {
         DTPOL001Entity policy = new DTPOL001Entity();
         policy.setPolNo("P20260001");
@@ -31,15 +34,15 @@ public class BillingAuthConverterTest {
         payment.setDdaLmtAmt(new BigDecimal("50000"));
 
         BillingAuthRespDto dto = converter.toRespDto(policy, payment);
-        assert "A12****789".equals(dto.getMaskedHolderId());
-        assert "1234****9012".equals(dto.getMaskedAccountNo());
-        assert "EFFECTIVE".equals(dto.getPolicyStatus());
-        assert !dto.isRequiresManagerApproval();
+        assertEquals("A12****789", dto.getMaskedHolderId());
+        assertEquals("1234****9012", dto.getMaskedAccountNo());
+        assertEquals("EFFECTIVE", dto.getPolicyStatus());
+        assertFalse(dto.isRequiresManagerApproval());
+        assertFalse(dto.isRequiresReinstatementReminder());
     }
 
-    /**
-     * UT-CONV-02: 驗證單筆扣款限額 >= 100,000 元時，自動標記 requiresManagerApproval = true
-     */
+    @Test
+    @DisplayName("UT-CONV-02: 驗證單筆扣款限額 >= 100,000 元且為停效保單時，回傳主管覆核與復效提醒旗標")
     public void shouldFlagManagerApprovalWhenLimitExceedsThreshold() {
         DTPOL001Entity policy = new DTPOL001Entity();
         policy.setPolNo("P20260002");
@@ -54,7 +57,8 @@ public class BillingAuthConverterTest {
         payment.setDdaLmtAmt(new BigDecimal("120000"));
 
         BillingAuthRespDto dto = converter.toRespDto(policy, payment);
-        assert dto.isRequiresManagerApproval();
-        assert dto.isRequiresReinstatementReminder();
+        assertTrue(dto.isRequiresManagerApproval());
+        assertTrue(dto.isRequiresReinstatementReminder());
+        assertEquals("PENDING_REVIEW", dto.getAuthStatus());
     }
 }
