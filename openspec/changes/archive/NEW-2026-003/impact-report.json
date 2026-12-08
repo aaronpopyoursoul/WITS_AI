@@ -1,0 +1,144 @@
+{
+  "ticketId": "NEW-2026-003",
+  "featureId": "INS02010",
+  "complexity": "MEDIUM",
+  "requiresTableChange": false,
+  "affectedTables": [
+    {
+      "tableId": "DTPOL001",
+      "accessMode": "READ_ONLY",
+      "columnsUsed": ["pol_no", "ins_id_no", "pol_sts_cd", "eff_dt"]
+    },
+    {
+      "tableId": "DTCLS001",
+      "accessMode": "READ_ONLY",
+      "columnsUsed": ["cls_id", "pol_no", "cls_cd", "cls_nm", "cls_txt", "appl_from_dt", "appl_to_dt"]
+    }
+  ],
+  "allowedFiles": [
+    {
+      "path": "backend/src/main/java/com/company/insurance/policy/dto/ClaimablePolicyQueryReqDto.java",
+      "layer": "DTO",
+      "action": "CREATE",
+      "reason": "本次理賠需求輸入：claimRequest，含 @NotBlank 與 @Size(max = 50)"
+    },
+    {
+      "path": "backend/src/main/java/com/company/insurance/policy/dto/ClaimablePolicyQueryRespDto.java",
+      "layer": "DTO",
+      "action": "CREATE",
+      "reason": "可理賠保單清單回應與單筆項目，不含條款內文"
+    },
+    {
+      "path": "backend/src/main/java/com/company/insurance/policy/converter/PolicyMasterConverter.java",
+      "layer": "CONVERTER",
+      "action": "MODIFY",
+      "reason": "新增不拋出例外的已知狀態轉換，供清單略過非有效保單；既有 toPolicyStatus 維持未知狀態拋錯"
+    },
+    {
+      "path": "backend/src/main/java/com/company/insurance/policy/service/INS02010Service.java",
+      "layer": "SERVICE",
+      "action": "MODIFY",
+      "reason": "新增 listClaimable，公開方法只使用 DTO"
+    },
+    {
+      "path": "backend/src/main/java/com/company/insurance/policy/service/impl/INS02010ServiceImpl.java",
+      "layer": "SERVICE",
+      "action": "MODIFY",
+      "reason": "依有效狀態與適用中條款相符程度挑出可理賠保單，不寫入資料"
+    },
+    {
+      "path": "backend/src/main/java/com/company/insurance/policy/controller/INS02010Controller.java",
+      "layer": "CONTROLLER",
+      "action": "MODIFY",
+      "reason": "新增 GET /api/v1/policies/claimable，沿用 @PreAuthorize 與驗證"
+    },
+    {
+      "path": "backend/src/main/java/com/company/insurance/common/exception/ErrorCode.java",
+      "layer": "SERVICE",
+      "action": "MODIFY",
+      "reason": "登錄 ERR_CLAIM_REQUEST_REQUIRED 與 ERR_CLAIM_REQUEST_TOO_LONG"
+    },
+    {
+      "path": "backend/src/main/java/com/company/insurance/common/exception/GlobalExceptionHandler.java",
+      "layer": "SERVICE",
+      "action": "MODIFY",
+      "reason": "將本次理賠需求的兩個錯誤代碼轉為 HTTP 400"
+    },
+    {
+      "path": "backend/src/main/java/com/company/insurance/policy/mapper/DTPOL001Mapper.java",
+      "layer": "MAPPER",
+      "action": "MODIFY",
+      "reason": "新增 selectAll，讀取全部保單主檔；不改 selectByPolicyNo"
+    },
+    {
+      "path": "backend/src/main/resources/mapper/DTPOL001Mapper.xml",
+      "layer": "MAPPER",
+      "action": "MODIFY",
+      "reason": "selectAll 明確列出四個欄位，不使用 ${}"
+    },
+    {
+      "path": "backend/src/main/java/com/company/insurance/policy/mapper/DTCLS001Mapper.java",
+      "layer": "MAPPER",
+      "action": "MODIFY",
+      "reason": "新增 selectAll，讀取全部條款列；不把理賠需求傳入 SQL"
+    },
+    {
+      "path": "backend/src/main/resources/mapper/DTCLS001Mapper.xml",
+      "layer": "MAPPER",
+      "action": "MODIFY",
+      "reason": "selectAll 明確列出條款欄位，禁止 SELECT * 與 ${}"
+    },
+    {
+      "path": "frontend/src/views/INS02010View.vue",
+      "layer": "FRONTEND_VIEW",
+      "action": "MODIFY",
+      "reason": "同一頁新增本次理賠需求輸入與可理賠保單清單，含 data-testid"
+    },
+    {
+      "path": "frontend/src/composables/useINS02010.ts",
+      "layer": "FRONTEND_VIEW",
+      "action": "MODIFY",
+      "reason": "呼叫可理賠保單 API，與既有條款查詢狀態分開"
+    },
+    {
+      "path": "frontend/src/types/policy-clause.ts",
+      "layer": "FRONTEND_VIEW",
+      "action": "MODIFY",
+      "reason": "新增可理賠清單的 TypeScript 型別"
+    },
+    {
+      "path": "backend/src/test/java/com/company/insurance/policy/service/INS02010ServiceTest.java",
+      "layer": "TEST",
+      "action": "MODIFY",
+      "reason": "補可理賠清單的有效、停效、已解約、相符程度與空清單案例"
+    },
+    {
+      "path": "backend/src/test/java/com/company/insurance/policy/converter/PolicyMasterConverterTest.java",
+      "layer": "TEST",
+      "action": "MODIFY",
+      "reason": "斷言未知狀態代碼在清單轉換時不拋出例外"
+    },
+    {
+      "path": "backend/src/test/java/com/company/insurance/policy/bdd/INS02010StepDefs.java",
+      "layer": "TEST",
+      "action": "MODIFY",
+      "reason": "站點 3 以後補可理賠清單步驟；本站不改測試內容"
+    },
+    {
+      "path": "frontend/tests/e2e/INS02010.spec.ts",
+      "layer": "TEST",
+      "action": "MODIFY",
+      "reason": "站點 3 以後以 data-testid 覆蓋可理賠清單畫面"
+    },
+    {
+      "path": "openspec/changes/NEW-2026-003/bdd/INS02010.feature",
+      "layer": "TEST",
+      "action": "MODIFY",
+      "reason": "站點 3 追加可理賠保單清單的 Gherkin 情境"
+    }
+  ],
+  "regressionFeatures": [
+    "INS01010",
+    "INSA0010"
+  ]
+}

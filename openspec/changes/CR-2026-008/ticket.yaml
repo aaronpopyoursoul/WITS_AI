@@ -1,0 +1,13 @@
+ticketId: CR-2026-008
+ticketType: CHANGE_REQUEST
+targetFeatureId: POS02010
+relatedTableIds:
+  - DTPOL001
+  - DTPAY003
+  - DTAUD009
+title: "新增續期扣款失敗簡訊通知開關與頻率控管"
+domainModule: POS_CHANGE
+requesterRole: 保全科經辦人員
+priority: P1_HIGH
+businessBackground: >
+  保戶反映續期保費自動扣款失敗時未能即時收到通知，期望於 POS02010 新增扣款失敗通知提醒規則。

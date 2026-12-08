@@ -1,0 +1,13 @@
+ticketId: NEW-2026-002
+ticketType: NEW_FEATURE
+targetFeatureId: POS02010
+relatedTableIds:
+  - DTPOL001
+  - DTPAY003
+  - DTAUD009
+title: "舊系統轉入：跨行數位帳戶續期保費自動扣款授權檢核作業"
+domainModule: POS_CHANGE
+requesterRole: 數位金融部與保費科
+priority: P1_HIGH
+businessBackground: >
+  由 AS/400 舊系統轉入跨行數位帳戶 DDA 自動扣款授權檢核邏輯，支援 3 碼銀行代碼與 10~14 碼數位帳號格式驗證與單筆限額控管。

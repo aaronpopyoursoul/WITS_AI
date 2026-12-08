@@ -1,0 +1,13 @@
+ticketId: CR-2026-006
+ticketType: CHANGE_REQUEST
+targetFeatureId: INS01010
+relatedTableIds:
+  - DTPOL001
+  - DTCUS002
+  - DTAUD009
+title: "受益人聯絡電話與通訊地址批次同步檢核規則調整"
+domainModule: POS_CHANGE
+requesterRole: 客服中心與保全科
+priority: P2_MEDIUM
+businessBackground: >
+  客戶進線客服中心申請多張保單通訊地址與行動電話同步變更時，需檢核要保人身分證字號一致性並記錄 DTAUD009 稽核軌跡。

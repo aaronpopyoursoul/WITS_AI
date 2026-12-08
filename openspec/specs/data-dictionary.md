@@ -12,6 +12,7 @@
 | **`DTCUS002`** | 保戶聯絡資料檔 | `DTCUS002Entity`、`DTCUS002Mapper` | `PolicyContactReqDto`、`PolicyContactRespDto` | `PolicyContactConverter` |
 | **`DTPAY003`** | 續期扣款授權檔 | `DTPAY003Entity`、`DTPAY003Mapper` | `BillingAuthDto` | `BillingAuthConverter` |
 | **`DTAUD009`** | 保全變更稽核紀錄檔 | `DTAUD009Entity`、`DTAUD009Mapper` | `PosAuditLogDto` | `PosAuditConverter` |
+| **`DTCLS001`** | 保單條款適用檔 | `DTCLS001Entity`、`DTCLS001Mapper` | `PolicyClauseRecordDto`、`PolicyClauseQueryRespDto` | `PolicyClauseConverter` |
 
 ---
 
@@ -60,3 +61,15 @@
 | `after_json` | `TEXT` | `afterSnapshot` | 修改後欄位內容摘要（敏感欄位須遮罩）。 |
 | `opr_usr_id` | `VARCHAR(20)` | `operatorId` | 執行變更之經辦人員員工編號。 |
 | `created_at` | `TIMESTAMP` | `createdAt` | 紀錄建立時間。 |
+
+### 2.5 `DTCLS001` — 保單條款適用檔（`NEW-2026-003` 新增）
+
+| 資料庫欄位名 | 資料型別 | DTO 屬性名 (camelCase) | 欄位說明與轉換規則 |
+| :--- | :--- | :--- | :--- |
+| `cls_id` | `BIGSERIAL` | （不回傳前端） | 條款列流水號（主鍵）。 |
+| `pol_no` | `VARCHAR(16)` | `policyNo` | 保單號碼（對應 `DTPOL001.pol_no`）。 |
+| `cls_cd` | `VARCHAR(20)` | `clauseCode` | 條款代號（如 `HPCHI2`、`HYPHI`、`SHI`、`PA117`）。 |
+| `cls_nm` | `VARCHAR(100)` | `clauseName` | 條款名稱（如 `南山人壽全心溢靠2醫療保險`、`南山人壽安心旅行平安保險`）。 |
+| `cls_txt` | `TEXT` | `clauseText` / `excerpt` | 條款內文。僅於內部 `PolicyClauseRecordDto` 使用 `clauseText`，對外 API `PolicyClauseQueryRespDto` 僅回傳摘錄 `excerpt`，不回傳完整原始內文。 |
+| `appl_from_dt` | `DATE` | `applicableFrom` | 適用起日（含當日）。 |
+| `appl_to_dt` | `DATE` | `applicableTo` | 適用迄日（含當日）；`NULL` 表示尚未結束。 |

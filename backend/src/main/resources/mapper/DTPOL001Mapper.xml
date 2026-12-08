@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.company.insurance.policy.mapper.DTPOL001Mapper">
+
+    <resultMap id="policyMap" type="com.company.insurance.policy.entity.DTPOL001Entity">
+        <id column="pol_no" property="polNo"/>
+        <result column="ins_id_no" property="insIdNo"/>
+        <result column="pol_sts_cd" property="polStsCd"/>
+        <result column="eff_dt" property="effDt"/>
+    </resultMap>
+
+    <select id="selectByPolicyNo" resultMap="policyMap">
+        SELECT pol_no, ins_id_no, pol_sts_cd, eff_dt
+        FROM dtpol001
+        WHERE pol_no = #{policyNo}
+    </select>
+
+    <select id="selectAll" resultMap="policyMap">
+        SELECT pol_no, ins_id_no, pol_sts_cd, eff_dt
+        FROM dtpol001
+    </select>
+</mapper>

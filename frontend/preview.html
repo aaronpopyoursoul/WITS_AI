@@ -180,11 +180,11 @@
       </div>
 
       <div id="alertManagerApproval" data-testid="pos02010-manager-approval-alert" class="alert alert-warning" style="display:none;">
-        ⚠️ 【CR-2026-002 規則 BR-POS02010-05】單筆扣款限額達新臺幣 100,000 元（含）以上，本筆變更已自動轉為「待主管覆核 (PENDING_REVIEW)」。
+        [提示]【CR-2026-002 規則 BR-POS02010-05】單筆扣款限額達新臺幣 100,000 元（含）以上，本筆變更已自動轉為「待主管覆核 (PENDING_REVIEW)」。
       </div>
 
       <div id="alertReinstatement" data-testid="pos02010-reinstatement-alert" class="alert alert-info" style="display:none;">
-        ℹ️ 【CR-2026-003 規則】此保單目前為「停效 (LAPSED)」狀態，請提醒保戶同步辦理復效作業。
+        [提醒]【CR-2026-003 規則】此保單目前為「停效 (LAPSED)」狀態，請提醒保戶同步辦理復效作業。
       </div>
 
       <div id="alertError" data-testid="pos02010-error-message" class="alert alert-error" style="display:none;"></div>
@@ -358,7 +358,7 @@
       const data = policies[polNo];
       if (!data) {
         const err = document.getElementById('alertError');
-        err.textContent = '❌ HTTP 404 Not Found: 查無保單號碼 ' + polNo;
+        err.textContent = '[ERROR] HTTP 404 Not Found: 查無保單號碼 ' + polNo;
         err.style.display = 'block';
         return;
       }
@@ -372,7 +372,7 @@
       const role = document.getElementById('roleSelect').value;
       if (role === 'ROLE_CS_VIEWER') {
         const err = document.getElementById('alertError');
-        err.textContent = '🚫 HTTP 403 Forbidden: 唯讀客服角色 (ROLE_CS_VIEWER) 無權限修改扣款授權！';
+        err.textContent = '[FORBIDDEN] HTTP 403 Forbidden: 唯讀客服角色 (ROLE_CS_VIEWER) 無權限修改扣款授權！';
         err.style.display = 'block';
         return;
       }
@@ -386,7 +386,7 @@
 
       if (data.status === 'SURRENDERED') {
         const err = document.getElementById('alertError');
-        err.textContent = '🚫 HTTP 422 Unprocessable Entity (ERR_POLICY_SURRENDERED): 已解約保單不可辦理續期扣款授權變更！';
+        err.textContent = '[REJECTED] HTTP 422 Unprocessable Entity (ERR_POLICY_SURRENDERED): 已解約保單不可辦理續期扣款授權變更！';
         err.style.display = 'block';
         return;
       }
@@ -397,13 +397,13 @@
 
       if (!/^[0-9]{3}$/.test(bank)) {
         const err = document.getElementById('alertError');
-        err.textContent = '❌ HTTP 400 Bad Request (ERR_INVALID_BANK_CODE): 銀行代碼須為 3 碼數字';
+        err.textContent = '[ERROR] HTTP 400 Bad Request (ERR_INVALID_BANK_CODE): 銀行代碼須為 3 碼數字';
         err.style.display = 'block';
         return;
       }
       if (!/^[0-9]{10,14}$/.test(acct)) {
         const err = document.getElementById('alertError');
-        err.textContent = '❌ HTTP 400 Bad Request (ERR_INVALID_ACCOUNT_NO): 銀行帳號須為 10～14 碼數字';
+        err.textContent = '[ERROR] HTTP 400 Bad Request (ERR_INVALID_ACCOUNT_NO): 銀行帳號須為 10～14 碼數字';
         err.style.display = 'block';
         return;
       }
@@ -420,7 +420,7 @@
       document.getElementById('maskedAccountNo').textContent = masked + '（狀態：' + newAuthStatus + '）';
 
       const ok = document.getElementById('alertSuccess');
-      ok.textContent = '✅ HTTP 200 OK：保單 ' + polNo + ' 續期扣款帳號已更新！最新狀態：' + newAuthStatus;
+      ok.textContent = '[OK] HTTP 200 OK：保單 ' + polNo + ' 續期扣款帳號已更新！最新狀態：' + newAuthStatus;
       ok.style.display = 'block';
 
       if (isHighAmount) {

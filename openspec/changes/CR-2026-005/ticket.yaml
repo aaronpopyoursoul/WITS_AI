@@ -1,0 +1,13 @@
+ticketId: CR-2026-005
+ticketType: CHANGE_REQUEST
+targetFeatureId: INS01010
+relatedTableIds:
+  - DTPOL001
+  - DTCUS002
+  - DTAUD009
+title: "保單電子單據 Email 變更增列格式校驗與雙重遮罩規則"
+domainModule: POS_CHANGE
+requesterRole: 保全科經辦人員
+priority: P2_MEDIUM
+businessBackground: >
+  因應電子保單普及，保戶於 INS01010 變更聯絡資料時需同步檢核電子郵件格式並於回傳 DTO 進行遮罩保護。

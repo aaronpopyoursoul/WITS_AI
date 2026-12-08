@@ -1,0 +1,14 @@
+{
+  "ticketId": "CR-2026-004",
+  "featureId": "POS02010",
+  "requiresTableChange": false,
+  "allowedFiles": [
+    "backend/src/main/java/com/company/insurance/pos/dto/BillingAuthRespDto.java",
+    "backend/src/main/java/com/company/insurance/pos/converter/BillingAuthConverter.java",
+    "backend/src/main/java/com/company/insurance/pos/service/impl/POS02010ServiceImpl.java",
+    "frontend/src/views/POS02010View.vue"
+  ],
+  "regressionFeatures": [
+    "INS01010"
+  ]
+}

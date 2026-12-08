@@ -1,6 +1,6 @@
 # 軟體開發與變更交付專案基底 (Project Base)
 
-本專案提供一套結合 **OpenSpec 規格管理** 與 **SSD → BDD → TDD** 作業流程的標準目錄結構、開發規範、各站點操作說明書（Skills）與輔助檢查工具，適用於 **Java (Spring Boot + MyBatis) + Vue 3 (TypeScript)** 系統之新增功能開發與日常需求變更。
+本專案提供一套結合 **OpenSpec 規格管理** 與 **SDD → BDD → TDD** 作業流程的標準目錄結構、開發規範、各站點操作說明書（Skills）與輔助檢查工具，適用於 **Java (Spring Boot + MyBatis) + Vue 3 (TypeScript)** 系統之新增功能開發與日常需求變更。
 
 ---
 

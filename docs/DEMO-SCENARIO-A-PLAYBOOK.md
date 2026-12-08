@@ -1,6 +1,6 @@
 # 輸入來源 A（舊系統規格轉入 / 客戶訪談 / 客戶需求文件）Demo 實戰劇本
 
-本文件提供在 `feat/scenario-source-aaron-demoA` 分支上，向客戶（PM、SA、QA、Tech Lead、業務主管）現場展示 **OpenSpec + SSD → BDD → TDD 六大站點流水線** 的完整講稿與指令。
+本文件提供在 `feat/scenario-source-aaron-demoA` 分支上，向客戶（PM、SA、QA、Tech Lead、業務主管）現場展示 **OpenSpec + SDD → BDD → TDD 六大站點流水線** 的完整講稿與指令。
 
 ---
 

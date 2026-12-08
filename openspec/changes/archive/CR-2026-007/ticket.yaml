@@ -1,0 +1,13 @@
+ticketId: CR-2026-007
+ticketType: CHANGE_REQUEST
+targetFeatureId: INS01010
+relatedTableIds:
+  - DTPOL001
+  - DTCUS002
+  - DTAUD009
+title: "緊急聯絡人行動電話國碼格式擴充與 DTAUD009 異動快照歸檔"
+domainModule: POS_CHANGE
+requesterRole: 保全科經辦人員
+priority: P2_MEDIUM
+businessBackground: >
+  支援海外保戶留存含國碼之行動電話格式，並於更新 DTCUS002 時同步寫入遮罩後之 DTAUD009 稽核快照。

@@ -1,6 +1,6 @@
 # 影響範圍分析與規格變更說明書 — {{TICKET_ID}} ({{FEATURE_ID}})
 
-- **產出站點**：站點 2 (`s2-ssd-impact-and-spec`)
+- **產出站點**：站點 2 (`s2-sdd-impact-and-spec`)
 - **確認關卡**：Gate 1（由 SA / SD 審閱確認）
 - **是否異動資料表結構**：否
 

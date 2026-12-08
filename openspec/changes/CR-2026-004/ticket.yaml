@@ -1,0 +1,13 @@
+ticketId: CR-2026-004
+ticketType: CHANGE_REQUEST
+targetFeatureId: POS02010
+relatedTableIds:
+  - DTPOL001
+  - DTPAY003
+  - DTAUD009
+title: "新增續期扣款失敗簡訊通知開關與重試次數控管"
+domainModule: POS_CHANGE
+requesterRole: 保費帳務科經辦人員
+priority: P1_HIGH
+businessBackground: >
+  保戶反映續期保費自動扣款失敗時未能即時收到簡訊通知，需於 POS02010 新增扣款失敗通知開關與單月最多重試 2 次之風控規則。

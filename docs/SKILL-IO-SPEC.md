@@ -28,8 +28,8 @@ openspec/changes/<需求單號>/
 
 | 站點 | Skill 目錄名稱 | 對應階段 | 必要輸入檔案 (Inputs) | 產出檔案 (Outputs) | 出口檢查與人工確認關卡 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **站點 1** | `s1-requirement-proposal` | **SSD**（需求整理） | `ticket.yaml`、`openspec/specs/data-dictionary.md` | `proposal.md` | 檢查必填欄位完整、業務名詞與資料字典一致 |
-| **站點 2** | `s2-ssd-impact-and-spec` | **SSD**（規格設計） | `proposal.md`、`openspec/specs/` 現況規格、專案原始碼目錄 | `impact-report.json`、`spec-delta.md`（若需改表結構則附異動申請單） | **人工關卡 Gate 1（SA / SD）**：確認影響檔案清單與規格內容無誤 |
+| **站點 1** | `s1-requirement-proposal` | **SDD**（需求整理） | `ticket.yaml`、`openspec/specs/data-dictionary.md` | `proposal.md` | 檢查必填欄位完整、業務名詞與資料字典一致 |
+| **站點 2** | `s2-sdd-impact-and-spec` | **SDD**（規格設計） | `proposal.md`、`openspec/specs/` 現況規格、專案原始碼目錄 | `impact-report.json`、`spec-delta.md`（若需改表結構則附異動申請單） | **人工關卡 Gate 1（SA / SD）**：確認影響檔案清單與規格內容無誤 |
 | **站點 3** | `s3-bdd-acceptance-scenarios` | **BDD**（驗收情境） | 已簽核的 `spec-delta.md`、`docs/rules/03-testing-workflow.md` | `bdd/<FeatureID>.feature`、Cucumber StepDefs 與 Playwright 測試骨架 | **QA / SA** 確認正向、反向、權限與邊界情境齊全 |
 | **站點 4** | `s4-tdd-skeleton-and-tests` | **TDD**（建立測試） | `spec-delta.md`、`impact-report.json`、`bdd/<FeatureID>.feature` | Java `DTO/Converter/Service/Controller` 空骨架、`*Test.java`、`tdd/test-lock.json` | 自動確認編譯通過、執行測試為「未通過（紅燈）」，並完成測試檔鎖定 |
 | **站點 5** | `s5-tdd-implementation` | **TDD**（程式實作） | 已鎖定的測試檔、程式空骨架、`spec-delta.md` | 完成實作之前後端程式碼、更新 `tdd/test-plan.md` | 自動檢查：`verify-lock` 測試未遭更動 + `verify-layers` 分層合規 + 測試全數通過 |

@@ -1,6 +1,6 @@
 # 軟體開發與變更交付流水線 — 操作說明書 (User Guide)
 
-本說明書介紹如何依照 **OpenSpec 規格管理** 與 **SSD → BDD → TDD** 作業順序，處理日常的新增功能單與需求變更單。
+本說明書介紹如何依照 **OpenSpec 規格管理** 與 **SDD → BDD → TDD** 作業順序，處理日常的新增功能單與需求變更單。
 
 ---
 
@@ -8,12 +8,12 @@
 
 ![軟體開發與需求變更交付流水線作業總覽](./diagrams/software-delivery-pipeline.png)
 
-![SSD → BDD → TDD 作業推進順序與系統分層結構說明圖](./diagrams/ssd-bdd-tdd-workflow.png)
+![SDD → BDD → TDD 作業推進順序與系統分層結構說明圖](./diagrams/sdd-bdd-tdd-workflow.png)
 
 整套流程分為 6 個標準作業站點與 3 個人工確認關卡：
 
 1. **站點 1 (`s1-requirement-proposal`)**：讀取 `ticket.yaml` 需求單，對照資料字典統一業務名詞，區分處理範圍並產出 `proposal.md`。
-2. **站點 2 (`s2-ssd-impact-and-spec`)**：盤點受影響的程式碼與共用資料表功能，列出允許修改檔案清單（`impact-report.json`），撰寫規格變更說明書（`spec-delta.md`）。
+2. **站點 2 (`s2-sdd-impact-and-spec`)**：盤點受影響的程式碼與共用資料表功能，列出允許修改檔案清單（`impact-report.json`），撰寫規格變更說明書（`spec-delta.md`）。
    - **人工關卡 Gate 1（SA / SD）**：確認影響範圍無遺漏、規格正確後簽核放行。若需調整資料表欄位，須一併完成「資料表結構異動申請」審核。
 3. **站點 3 (`s3-bdd-acceptance-scenarios`)**：將簽核後的規格轉寫為 Gherkin `.feature` 驗收測試情境，並產生後端 Cucumber 與前端 Playwright 測試步驟骨架。
 4. **站點 4 (`s4-tdd-skeleton-and-tests`)**：建立後端 `DTO / Converter / Service / Controller` 空殼與完整的 JUnit 5 單元測試，確認專案可編譯且測試因尚未實作而呈現未通過（紅燈），接著執行 `lock-tests` 記錄測試檔雜湊值。
@@ -41,9 +41,9 @@ python3 scripts/pipeline_tool.py init-ticket \
 
 ---
 
-### 步驟 2：執行站點 1 與站點 2（SSD 需求整理與規格撰寫）
+### 步驟 2：執行站點 1 與站點 2（SDD 需求整理與規格撰寫）
 1. 參照 `skills/s1-requirement-proposal/SKILL.md` 完成 `proposal.md`。
-2. 參照 `skills/s2-ssd-impact-and-spec/SKILL.md` 完成 `impact-report.json` 與 `spec-delta.md`。
+2. 參照 `skills/s2-sdd-impact-and-spec/SKILL.md` 完成 `impact-report.json` 與 `spec-delta.md`。
 3. 請 SA 或 SD 檢查確認無誤後，記錄 Gate 1 簽核通過：
 
 ```bash

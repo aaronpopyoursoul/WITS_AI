@@ -17,11 +17,11 @@ pipeline:
   stations:
     - id: S1
       skill: s1-requirement-proposal
-      stage: SSD
+      stage: SDD
       approval_gate: NONE
     - id: S2
-      skill: s2-ssd-impact-and-spec
-      stage: SSD
+      skill: s2-sdd-impact-and-spec
+      stage: SDD
       approval_gate: GATE_1        # SA / SD 確認影響範圍清單與規格變更內容
     - id: S3
       skill: s3-bdd-acceptance-scenarios

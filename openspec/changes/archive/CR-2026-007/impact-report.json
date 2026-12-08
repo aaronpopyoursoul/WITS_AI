@@ -1,0 +1,14 @@
+{
+  "ticketId": "CR-2026-007",
+  "featureId": "INS01010",
+  "requiresTableChange": false,
+  "allowedFiles": [
+    "backend/src/main/java/com/company/insurance/pos/dto/PolicyContactRespDto.java",
+    "backend/src/main/java/com/company/insurance/pos/converter/PolicyContactConverter.java",
+    "backend/src/main/java/com/company/insurance/pos/service/impl/INS01010ServiceImpl.java",
+    "frontend/src/views/INS01010View.vue"
+  ],
+  "regressionFeatures": [
+    "POS02010"
+  ]
+}

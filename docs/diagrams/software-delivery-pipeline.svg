@@ -14,7 +14,7 @@
 </defs>
 <rect x="0" y="0" width="1900" height="975" fill="#F1F5F9"/>
 <rect x="25" y="18" width="1850" height="76" rx="10" fill="#1E293B" stroke="#1E293B" stroke-width="1.8" filter="url(#cardShadow)"/>
-<text x="37" y="44" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="21" font-weight="700" fill="#38BDF8">軟體開發與需求變更交付流水線作業總覽（OpenSpec × SSD → BDD → TDD）</text>
+<text x="37" y="44" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="21" font-weight="700" fill="#38BDF8">軟體開發與需求變更交付流水線作業總覽（OpenSpec × SDD → BDD → TDD）</text>
 <text x="37" y="73" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="13" font-weight="500" fill="#E2E8F0">標準作業順序：需求整理 → 影響分析與規格撰寫 → 驗收情境產出 → 建立單元測試並鎖定 → 商業邏輯實作 → 審查與驗收歸檔</text>
 <rect x="25" y="108" width="1850" height="160" rx="10.0" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.8"/>
 <text x="41" y="132" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#1E3A8A">第一層：專案開發規範與系統現況規格目錄</text>
@@ -57,7 +57,7 @@
 <text x="57" y="656.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 提出角色：PM / 業務</text>
 <rect x="255" y="370" width="230" height="304" rx="10.0" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.8" filter="url(#cardShadow)"/>
 <rect x="267" y="380" width="140.6" height="20" rx="4" fill="#0284C7"/>
-<text x="337.3" y="394" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">站點 1｜SSD 需求整理</text>
+<text x="337.3" y="394" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">站點 1｜SDD 需求整理</text>
 <text x="267" y="417" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#0C4A6E">s1-requirement-proposal</text>
 <text x="267" y="439" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">【需求單整理與範圍確認】</text>
 <text x="267" y="457.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 對照資料字典統一業務名詞</text>
@@ -70,8 +70,8 @@
 <text x="267" y="587.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">負責角色：PM / SA</text>
 <rect x="520" y="370" width="245" height="304" rx="10.0" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.8" filter="url(#cardShadow)"/>
 <rect x="532" y="380" width="140.6" height="20" rx="4" fill="#0284C7"/>
-<text x="602.3" y="394" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">站點 2｜SSD 規格設計</text>
-<text x="532" y="417" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#0C4A6E">s2-ssd-impact-and-spec</text>
+<text x="602.3" y="394" text-anchor="middle" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">站點 2｜SDD 規格設計</text>
+<text x="532" y="417" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="14" font-weight="700" fill="#0C4A6E">s2-sdd-impact-and-spec</text>
 <text x="532" y="439" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">【影響範圍分析與規格撰寫】</text>
 <text x="532" y="457.5" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 搜尋關聯程式與共用資料表功能</text>
 <text x="532" y="476.0" font-family="'PingFang TC', 'Heiti TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" font-size="11.5" font-weight="500" fill="#334155">• 列出允許新增或修改的檔案清單</text>

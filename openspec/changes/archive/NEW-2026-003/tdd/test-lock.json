@@ -1,0 +1,12 @@
+{
+  "ticketId": "NEW-2026-003",
+  "lockedAt": "2026-11-15T09:35:57+08:00",
+  "fileCount": 5,
+  "hashes": {
+    "openspec\\changes\\NEW-2026-003\\bdd\\INS02010.feature": "d3a69dee706de87fd970f27cb063944000d775d1e778ac2da8e6a1d13df5ec6c",
+    "C:\\Users\\tony1\\OneDrive\\Desktop\\WITS_AI-main\\backend\\src\\test\\java\\com\\company\\insurance\\policy\\converter\\PolicyClauseConverterTest.java": "261e710a68b64cb1f74b6ad6d59c71824a9e934ab331a77fa8d72d89feddf648",
+    "C:\\Users\\tony1\\OneDrive\\Desktop\\WITS_AI-main\\backend\\src\\test\\java\\com\\company\\insurance\\policy\\converter\\PolicyMasterConverterTest.java": "4a2f946aa227d59769d329c2379eae4a2a1fb4e97ae61ad475b5ac14677bbc50",
+    "C:\\Users\\tony1\\OneDrive\\Desktop\\WITS_AI-main\\backend\\src\\test\\java\\com\\company\\insurance\\policy\\service\\INS02010ServiceTest.java": "9948e528e03afee30f0c3fd59826e10c3d1148d5d25a38f0015baaec595fa22b",
+    "C:\\Users\\tony1\\OneDrive\\Desktop\\WITS_AI-main\\backend\\src\\test\\java\\com\\company\\insurance\\policy\\bdd\\INS02010StepDefs.java": "6f0da6ff8d9109b343a970e84e5e721be4883501a94219b387d60788b371f17f"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "ticketId": "CR-2026-008",
+  "featureId": "POS02010",
+  "requiresTableChange": false,
+  "allowedFiles": [
+    "frontend/src/views/POS02010View.vue"
+  ],
+  "regressionFeatures": [
+    "INS01010"
+  ]
+}

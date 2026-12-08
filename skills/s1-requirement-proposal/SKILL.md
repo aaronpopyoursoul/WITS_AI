@@ -2,7 +2,7 @@
 name: s1-requirement-proposal
 description: 站點 1（需求整理）：讀取原始需求單 ticket.yaml，對照資料字典整理本次處理範圍，產出 proposal.md。
 station: S1
-stage: SSD
+stage: SDD
 owner_role: PM / SA
 approval_gate: NONE
 ---
