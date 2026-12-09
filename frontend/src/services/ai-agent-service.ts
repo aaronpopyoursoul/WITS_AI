@@ -77,8 +77,17 @@ function formatNowTime(): string {
 export async function invokeAiAgentMarkdownEdit(
   req: AiAgentEditRequest
 ): Promise<AiAgentEditResponse> {
-  // 1. 優先透過後端 /api/ai/station-chat (已綁定 Google Gemini API Key) 進行智慧改寫
+  // 1. 優先透過後端 /api/ai/station-chat (支援瀏覽器 localStorage Key 與伺服器環境變數) 進行智慧改寫
   try {
+    let browserKey = ''
+    let browserModel = ''
+    try {
+      browserKey = (localStorage.getItem('wits_ai_gemini_api_key') || '').trim()
+      browserModel = (localStorage.getItem('wits_ai_gemini_model') || '').trim()
+    } catch {
+      // ignore
+    }
+
     const stationResp = await fetch('/api/ai/station-chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -89,6 +98,10 @@ export async function invokeAiAgentMarkdownEdit(
         filePath: req.filePath,
         currentContent: req.currentContent,
         instruction: req.instruction,
+        mode: 'EDIT',
+        conversationHistory: req.conversationHistory || [],
+        ...(browserKey ? { apiKey: browserKey } : {}),
+        ...(browserModel ? { model: browserModel } : {}),
       }),
     })
     if (stationResp.ok) {

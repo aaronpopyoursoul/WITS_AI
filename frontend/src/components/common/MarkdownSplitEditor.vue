@@ -29,6 +29,8 @@ interface Props {
   initialMode?: 'SPLIT' | 'PREVIEW' | 'EDIT'
   /** 是否隱藏工具列上的儲存按鈕（避免與上層面板重複） */
   hideSaveButton?: boolean
+  /** 是否為唯讀審核預覽模式（Gate 1/2/3 與已歸檔工單：僅供預覽，禁止編輯與存檔） */
+  readonly?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -39,6 +41,7 @@ const props = withDefaults(defineProps<Props>(), {
   isSaving: false,
   initialMode: 'SPLIT',
   hideSaveButton: false,
+  readonly: false,
 })
 
 const emit = defineEmits<{
@@ -47,8 +50,18 @@ const emit = defineEmits<{
   (e: 'reload'): void
 }>()
 
-const viewMode = ref<'SPLIT' | 'PREVIEW' | 'EDIT'>(props.initialMode)
+const viewMode = ref<'SPLIT' | 'PREVIEW' | 'EDIT'>(
+  props.readonly ? 'PREVIEW' : props.initialMode
+)
 const localText = ref(props.modelValue)
+
+watch(
+  () => props.readonly,
+  (isReadonly) => {
+    viewMode.value = isReadonly ? 'PREVIEW' : props.initialMode
+  },
+  { immediate: true }
+)
 
 watch(
   () => props.modelValue,
@@ -60,13 +73,14 @@ watch(
 )
 
 function onInput(event: Event) {
+  if (props.readonly) return
   const target = event.target as HTMLTextAreaElement
   localText.value = target.value
   emit('update:modelValue', target.value)
 }
 
 /** 是否有尚未存檔寫回本地磁碟的修改 */
-const isDirty = computed(() => localText.value !== props.savedContent)
+const isDirty = computed(() => !props.readonly && localText.value !== props.savedContent)
 </script>
 
 <template>
@@ -78,7 +92,14 @@ const isDirty = computed(() => localText.value !== props.savedContent)
           {{ props.filePath }}
         </code>
         <span
-          v-if="isDirty"
+          v-if="props.readonly"
+          class="cr-badge cr-badge-amber"
+          data-testid="md-readonly-badge"
+        >
+          唯讀審核預覽
+        </span>
+        <span
+          v-else-if="isDirty"
           class="cr-badge cr-badge-amber"
           data-testid="md-dirty-indicator"
         >
@@ -86,7 +107,7 @@ const isDirty = computed(() => localText.value !== props.savedContent)
         </span>
       </div>
 
-      <div class="editor-actions">
+      <div v-if="!props.readonly" class="editor-actions">
         <div class="mode-switch">
           <button
             type="button"
@@ -128,9 +149,12 @@ const isDirty = computed(() => localText.value !== props.savedContent)
     </div>
 
     <!-- 主編輯與預覽工作區（已移除多餘英文 subbar，釋放垂直高度） -->
-    <div class="editor-body" :class="`mode-${viewMode.toLowerCase()}`">
-      <!-- 左欄：Markdown 原始碼編輯器 -->
-      <div v-if="viewMode !== 'PREVIEW'" class="pane-editor">
+    <div
+      class="editor-body"
+      :class="`mode-${(props.readonly ? 'PREVIEW' : viewMode).toLowerCase()}`"
+    >
+      <!-- 左欄：Markdown 原始碼編輯器（唯讀模式下完全不渲染） -->
+      <div v-if="!props.readonly && viewMode !== 'PREVIEW'" class="pane-editor">
         <textarea
           :value="localText"
           data-testid="md-source-textarea"
@@ -142,7 +166,7 @@ const isDirty = computed(() => localText.value !== props.savedContent)
       </div>
 
       <!-- 右欄：即時結構化預覽 -->
-      <div v-if="viewMode !== 'EDIT'" class="pane-preview">
+      <div v-if="props.readonly || viewMode !== 'EDIT'" class="pane-preview">
         <div class="preview-scroll" data-testid="md-live-preview">
           <MarkdownRenderer
             :content="localText"

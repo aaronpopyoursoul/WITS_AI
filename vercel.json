@@ -3,6 +3,7 @@
   "outputDirectory": "frontend/dist",
   "functions": {
     "api/index.mjs": {
+      "maxDuration": 60,
       "includeFiles": "{openspec/**,docs/**,logs/**,schemas/**,skills/**,backend/src/**,frontend/src/**,frontend/tests/**,README.md}"
     }
   },

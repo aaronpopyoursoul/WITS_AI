@@ -4,6 +4,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+// @ts-ignore 共用 ESM AI 引擎模組
+import { runStationChat, runSpecReview } from '../api/ai-engine.mjs'
 
 const WORKSPACE_ROOT = path.resolve(__dirname, '..')
 const CHANGES_DIR = path.join(WORKSPACE_ROOT, 'openspec', 'changes')
@@ -1411,6 +1413,7 @@ businessBackground: >
             : ''
           return sendJson(res, 200, {
             hasApiKey: hasKey,
+            hasServerEnvKey: hasKey,
             maskedKey: masked,
             model: cfg.model,
             provider: 'GOOGLE_GEMINI',
@@ -1428,6 +1431,7 @@ businessBackground: >
           return sendJson(res, 200, {
             ok: true,
             hasApiKey: hasKey,
+            hasServerEnvKey: hasKey,
             maskedKey: masked,
             model: cfg.model,
             provider: 'GOOGLE_GEMINI',
@@ -1435,287 +1439,100 @@ businessBackground: >
         }
       }
 
-      // 9. POST /api/ai/station-chat (03站 Coding AI Agent Chat Bot)
+      // 9. POST /api/ai/station-chat (統一使用共用 AI 引擎：支援 EDIT 編修與 Gate REVIEW_QA 唯讀問答)
       if (req.method === 'POST' && pathname === '/api/ai/station-chat') {
         const body = await readJsonBody<{
           ticketId: string
+          featureId?: string
           stationId: string
           stationTitle: string
           filePath: string
           currentContent: string
           instruction: string
-          requiredFields?: Array<{
-            fieldKey: string
-            label: string
-            passed: boolean
-            detail: string
-          }>
+          mode?: 'EDIT' | 'REVIEW_QA'
+          conversationHistory?: Array<{ role: string; content: string }>
           apiKey?: string
           model?: string
         }>(req)
 
         const cfg = loadGeminiConfigFromDisk()
-        const activeApiKey = (body.apiKey || cfg.apiKey || '').trim()
+        const headerKey = String(req.headers['x-gemini-api-key'] || '').trim()
+        const activeApiKey = (body.apiKey || headerKey || cfg.apiKey || '').trim()
         const activeModel = (body.model || cfg.model || 'gemini-2.5-flash').trim()
-        const original = (body.currentContent || '').trimEnd()
-        const instruction = (body.instruction || '').trim()
-        const stationId = body.stationId || 'S1'
-        const ts = getTaiwanTimestamp()
 
-        // 若已設定 Google Gemini API Key，直接呼叫 Google Gemini API
-        if (activeApiKey) {
-          try {
-            const systemPrompt = `你是 WITS AI 交付流水線中控台的「Coding AI Agent 規格協作助手」。
-目前正在協助 PM Aaron 編輯工單「${body.ticketId}」於站點「${stationId} (${body.stationTitle})」的本地 Markdown 檔案（路徑：${body.filePath}）。
-
-本站點的「固定檢核欄位要求」如下：
-${(body.requiredFields || []).map((f, i) => `${i + 1}. [${f.fieldKey}] ${f.label}（目前狀態：${f.passed ? 'PASS' : 'FAIL - ' + f.detail}）`).join('\n')}
-
-請嚴格遵守以下規則：
-1. 必須以繁體中文撰寫 Markdown 內容。
-2. 根據使用者的指令（例如新增特定欄位、修正錯誤欄位、或補齊本站固定檢核欄位），直接修改並回傳完整的 Markdown 文件內容 (updatedContent)。
-3. 務必保留原有文件有價值的結構與段落，並在適當段落直接插入或更新使用者要求的欄位與內容，確保本站所有「固定檢核欄位」皆能通過檢核。
-4. 請回傳純 JSON 物件（不要包裹 markdown code fence），格式如下：
-{
-  "updatedContent": "修改後的完整 Markdown 內容字串",
-  "assistantReply": "簡潔說明本次為您新增或修改了哪些欄位與段落（繁體中文）",
-  "targetSection": "修改的目標段落名稱",
-  "highlightedSnippets": ["新增或修改的關鍵字1", "關鍵字2"]
-}`
-
-            const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:generateContent?key=${encodeURIComponent(activeApiKey)}`
-            const geminiResp = await fetch(geminiUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                systemInstruction: {
-                  parts: [{ text: systemPrompt }],
-                },
-                contents: [
-                  {
-                    role: 'user',
-                    parts: [
-                      {
-                        text: `【目前 ${body.filePath} 檔案完整內容】：\n\`\`\`markdown\n${original}\n\`\`\`\n\n【使用者修改指令】：\n${instruction}`,
-                      },
-                    ],
-                  },
-                ],
-                generationConfig: {
-                  temperature: 0.2,
-                  responseMimeType: 'application/json',
-                },
-              }),
-            })
-
-            if (!geminiResp.ok) {
-              const errText = await geminiResp.text()
-              throw new Error(`Gemini API HTTP ${geminiResp.status}: ${errText.slice(0, 200)}`)
-            }
-
-            const geminiData = (await geminiResp.json()) as {
-              candidates?: Array<{
-                content?: { parts?: Array<{ text?: string }> }
-              }>
-            }
-            const rawText =
-              geminiData.candidates?.[0]?.content?.parts?.[0]?.text || ''
-            const cleanedJson = rawText
-              .replace(/^```json\s*/i, '')
-              .replace(/```\s*$/i, '')
-              .trim()
-            const parsed = JSON.parse(cleanedJson) as {
-              updatedContent?: string
-              assistantReply?: string
-              targetSection?: string
-              highlightedSnippets?: string[]
-            }
-
-            if (parsed.updatedContent) {
-              const oldLines = original.split('\n').length
-              const newLines = parsed.updatedContent.split('\n').length
-              return sendJson(res, 200, {
-                updatedContent: parsed.updatedContent,
-                assistantReply:
-                  parsed.assistantReply ||
-                  `已透過 Gemini (${activeModel}) 更新 \`${body.filePath}\`。請檢視左側預覽或差異，點擊「儲存」寫入磁碟或「關閉（不存檔）」還原。`,
-                diffStats: {
-                  addedLines: Math.max(1, Math.abs(newLines - oldLines) + 2),
-                  removedLines: 0,
-                  highlightedSnippets: parsed.highlightedSnippets || [],
-                  targetSection: parsed.targetSection || `${stationId} 規格欄位更新`,
-                },
-                providerMode: 'GEMINI_API',
-                model: activeModel,
-              })
-            }
-          } catch (geminiErr) {
-            // 若 API Key 無效或呼叫失敗，回傳清楚錯誤訊息供前端提示
-            const errMsg =
-              geminiErr instanceof Error ? geminiErr.message : String(geminiErr)
-            return sendJson(res, 502, {
-              error: `Google Gemini API 呼叫失敗：${errMsg}`,
-            })
-          }
+        const readWorkspaceText = (relPath: string): string | null => {
+          const full = path.resolve(WORKSPACE_ROOT, relPath)
+          if (!full.startsWith(WORKSPACE_ROOT) || !fs.existsSync(full)) return null
+          return fs.readFileSync(full, 'utf8')
         }
 
-        // 未設定 Gemini API Key 時：啟用內建站點感知智慧型 Coding Agent 引擎
-        await new Promise((r) => setTimeout(r, 420))
-
-        let updatedContent = original
-        const highlightedSnippets: string[] = []
-        const addedFieldsDesc: string[] = []
-
-        // 1. 針對各站點「固定檢核欄位」若有任何缺漏，或使用者要求補齊/新增欄位時智慧寫入
-        if (stationId === 'S1') {
-          if (!/POS02010|INS01010/.test(updatedContent)) {
-            updatedContent += `\n- **功能代號 (FeatureID)**：\`POS02010\``
-            highlightedSnippets.push('POS02010')
-            addedFieldsDesc.push('功能代號 (`POS02010`)')
-          }
-          if (!/DTPOL001|DTCUS002|DTPAY003|DTAUD009/.test(updatedContent)) {
-            updatedContent += `\n- **關聯資料表代號 (TableID)**：\`DTPOL001\`（保單主檔）、\`DTPAY003\`（扣款授權檔）、\`DTAUD009\`（稽核軌跡檔）`
-            highlightedSnippets.push('DTPOL001', 'DTPAY003', 'DTAUD009')
-            addedFieldsDesc.push('關聯資料表 (`DTPOL001` / `DTPAY003` / `DTAUD009`)')
-          }
-          if (
-            !/policyNo|maskedHolderId|maskedAccountNo|ddaLimitAmount/.test(
-              updatedContent
-            )
-          ) {
-            updatedContent += `\n- **資料字典標準欄位對齊**：\`policyNo\`（保單號碼）、\`maskedHolderId\`（要保人身分證字號遮罩）、\`maskedAccountNo\`（扣款銀行帳號遮罩）、\`ddaLimitAmount\`（單筆扣款限額）`
-            highlightedSnippets.push('policyNo', 'maskedHolderId', 'maskedAccountNo')
-            addedFieldsDesc.push('資料字典標準欄位 (`policyNo` / `maskedHolderId` / `maskedAccountNo`)')
-          }
-          if (!/本次處理範圍|In Scope/i.test(updatedContent)) {
-            updatedContent += `\n\n### 本次處理範圍 (In Scope)\n- [x] 對齊 \`openspec/specs/data-dictionary.md\` 標準欄位定義與遮罩規則`
-            highlightedSnippets.push('本次處理範圍 (In Scope)')
-            addedFieldsDesc.push('本次處理範圍 (`In Scope`)')
-          }
-          if (!/排除範圍|不在本次|Out of Scope/i.test(updatedContent)) {
-            updatedContent += `\n\n### 不在本次處理範圍 (Out of Scope)\n- 二線核心批次排程與無關模組之資料表 DDL 變更`
-            highlightedSnippets.push('不在本次處理範圍 (Out of Scope)')
-            addedFieldsDesc.push('排除範圍 (`Out of Scope`)')
-          }
-        } else if (stationId === 'S2' || stationId === 'GATE_1') {
-          if (!/allowedFiles|允許新增或修改/i.test(updatedContent) || !/\.(java|vue)/i.test(updatedContent)) {
-            updatedContent += `\n\n### 允許新增或修改的檔案清單 (\`allowedFiles\`)\n- \`backend/src/main/java/com/company/insurance/pos/dto/BillingAuthRespDto.java\`\n- \`backend/src/main/java/com/company/insurance/pos/converter/BillingAuthConverter.java\`\n- \`backend/src/main/java/com/company/insurance/pos/service/impl/POS02010ServiceImpl.java\`\n- \`frontend/src/views/POS02010View.vue\``
-            highlightedSnippets.push('allowedFiles', 'POS02010ServiceImpl.java', 'POS02010View.vue')
-            addedFieldsDesc.push('允許修改檔案清單 (`allowedFiles`)')
-          }
-          if (!/BR-[A-Z0-9-]+/.test(updatedContent)) {
-            updatedContent += `\n\n### 商業規則與規格定義\n- **規則編號**：\`BR-POS02010-06\` — 檢核單筆扣款授權限額與狀態轉換邏輯`
-            highlightedSnippets.push('BR-POS02010-06')
-            addedFieldsDesc.push('商業規則編號 (`BR-POS02010-06`)')
-          }
-          if (!/Dto|Converter/i.test(updatedContent)) {
-            updatedContent += `\n- **DTO 與 Converter 遮罩邏輯**：由 \`BillingAuthConverter\` 負責 \`Entity\` 與 \`BillingAuthRespDto\` 轉換，並強制執行 \`maskedHolderId\` 與 \`maskedAccountNo\` 遮罩。`
-            highlightedSnippets.push('BillingAuthConverter', 'BillingAuthRespDto')
-            addedFieldsDesc.push('DTO 與 Converter 遮罩邏輯')
-          }
-          if (!/異動資料表結構.*否|修改表結構.*否|不異動資料表/.test(updatedContent.replace(/\s+/g, ''))) {
-            updatedContent += `\n- **是否異動資料表結構**：否（沿用既有 \`DTPOL001\`、\`DTPAY003\`、\`DTAUD009\` 欄位）`
-            highlightedSnippets.push('是否異動資料表結構：否')
-            addedFieldsDesc.push('是否異動資料表結構 (`否`)')
-          }
-        } else if (stationId === 'S3') {
-          updatedContent = updatedContent.replace(/^#\s*language:.*$/gim, '')
-          if (!/Feature:|Scenario:|Given|When|Then/.test(updatedContent)) {
-            updatedContent += `\n\n\`\`\`gherkin\n@POS02010 @happy-path @validation-boundary\nFeature: POS02010 保單續期扣款授權變更驗收情境\n  Scenario: 經辦送出扣款限額變更並通過前端元件檢核\n    Given 系統存在有效保單 "P20260001"\n    When 操作人員輸入扣款限額並點擊 data-testid="pos02010-submit-btn"\n    Then 系統應回傳狀態碼 200 且畫面顯示 data-testid="pos02010-status-badge"\n\`\`\``
-            highlightedSnippets.push('Feature:', 'Scenario:', 'data-testid')
-            addedFieldsDesc.push('Gherkin 標準劇本')
-          }
-          if (!/@happy-path|@validation-boundary|@security-authz/.test(updatedContent)) {
-            updatedContent += `\n- **驗收情境標籤**：\`@happy-path\`、\`@validation-boundary\`、\`@security-authz\``
-            highlightedSnippets.push('@happy-path', '@validation-boundary')
-            addedFieldsDesc.push('驗收情境標籤 (`@happy-path` / `@validation-boundary`)')
-          }
-          if (!/data-testid/.test(updatedContent)) {
-            updatedContent += `\n- **前端測試定位屬性**：\`data-testid="pos02010-submit-btn"\`、\`data-testid="pos02010-manager-approval-alert"\``
-            highlightedSnippets.push('data-testid="pos02010-submit-btn"')
-            addedFieldsDesc.push('前端定位屬性 (`data-testid`)')
-          }
-        } else if (stationId === 'S4') {
-          if (!/Converter|Service|Dto/i.test(updatedContent)) {
-            updatedContent += `\n- **分層空殼類別定義**：\`BillingAuthRespDto\`、\`BillingAuthConverter\`、\`POS02010ServiceImpl\``
-            highlightedSnippets.push('BillingAuthConverter', 'POS02010ServiceImpl')
-            addedFieldsDesc.push('DTO / Converter / Service 空殼類別')
-          }
-          if (!/Test|JUnit|紅燈|RED/i.test(updatedContent)) {
-            updatedContent += `\n- **JUnit 5 單元測試紅燈確認**：已建立 \`POS02010ServiceImplTest\` (\`@Test\`)，執行斷言確認呈現預期紅燈 (\`RED\`)`
-            highlightedSnippets.push('JUnit 5', 'RED')
-            addedFieldsDesc.push('JUnit 5 紅燈測試紀錄')
-          }
-          if (!/test-lock\.json|SHA-256|lock-tests/i.test(updatedContent)) {
-            updatedContent += `\n- **測試雜湊鎖定 (\`test-lock.json\`)**：已執行 \`lock-tests\` 寫入 \`test-lock.json\` 並記錄 \`SHA-256\` 雜湊值`
-            highlightedSnippets.push('test-lock.json', 'SHA-256')
-            addedFieldsDesc.push('測試鎖定 (`test-lock.json` / `SHA-256`)')
-          }
-        } else if (stationId === 'S5') {
-          if (!/verify-lock/i.test(updatedContent)) {
-            updatedContent += `\n- **測試鎖定雜湊驗證 (\`verify-lock\`)**：\`PASS\`（未修改任何已鎖定之測試檔案）`
-            highlightedSnippets.push('verify-lock', 'PASS')
-            addedFieldsDesc.push('測試鎖定驗證 (`verify-lock: PASS`)')
-          }
-          if (!/verify-layers/i.test(updatedContent) || !/Converter|Entity/i.test(updatedContent)) {
-            updatedContent += `\n- **分層隔離合規驗證 (\`verify-layers\`)**：\`PASS\`（Controller 與 Service 均透過 \`Converter\` 隔離 \`Entity\`）`
-            highlightedSnippets.push('verify-layers', 'Converter')
-            addedFieldsDesc.push('分層隔離驗證 (`verify-layers: PASS`)')
-          }
-          if (!/Cucumber|Playwright|覆蓋率|80%/i.test(updatedContent)) {
-            updatedContent += `\n- **整合測試與覆蓋率結果**：JUnit 5、Cucumber Scenario 與 Playwright E2E 測試全數綠燈 \`PASS\`（行覆蓋率 \`86.4%\` ≥ 80%）`
-            highlightedSnippets.push('Playwright', '86.4%')
-            addedFieldsDesc.push('測試覆蓋率與綠燈結果')
-          }
-        } else if (stationId === 'S6' || stationId === 'GATE_2' || stationId === 'GATE_3') {
-          updatedContent = updatedContent.replace(/\[BLOCKER\].*未解決/gi, '[BLOCKER] 0 筆（已全數結清）')
-          if (!/分層|遮罩|Converter|PASS/i.test(updatedContent)) {
-            updatedContent += `\n- **四維度合規審查核對**：檔案範圍核對 \`PASS\`、\`Converter\` 分層隔離 \`PASS\`、雙重個資遮罩 \`PASS\`、測試雜湊鎖定 \`PASS\``
-            highlightedSnippets.push('Converter', '雙重個資遮罩', 'PASS')
-            addedFieldsDesc.push('四維度合規審查核對 (`PASS`)')
-          }
-        }
-
-        // 2. 解析使用者指令中明確指定要新增/修改的欄位或內容
-        const customSectionTitle = `### [AI Agent 依據指令增補欄位] (${ts.slice(0, 16)})`
-        const fieldExtractMatch = instruction.match(/(?:新增|補上|加入|補充|修改)(?:以下)?欄位[：:＋+\s]*(.+)$/i)
-        const extractedFields = fieldExtractMatch
-          ? fieldExtractMatch[1]
-              .split(/[、,，＋+\n]+/)
-              .map((s) => s.trim())
-              .filter(Boolean)
-          : []
-
-        if (extractedFields.length > 0) {
-          const fieldLines = extractedFields.map((f) => {
-            highlightedSnippets.push(f)
-            return `- **${f}**：已依 \`${stationId}\` 站點規範與 \`data-dictionary.md\` 補齊此欄位定義與檢核邏輯。`
+        try {
+          const result = await runStationChat({
+            ticketId: body.ticketId || 'CR-2026-002',
+            featureId: body.featureId || '',
+            stationId: body.stationId || 'S1',
+            stationTitle: body.stationTitle || '',
+            filePath: body.filePath || '',
+            currentContent: body.currentContent || '',
+            instruction: body.instruction || '',
+            mode: body.mode === 'REVIEW_QA' ? 'REVIEW_QA' : 'EDIT',
+            conversationHistory: body.conversationHistory || [],
+            apiKey: activeApiKey,
+            model: activeModel,
+            readTextFile: readWorkspaceText,
           })
-          updatedContent += `\n\n---\n\n${customSectionTitle}\n${fieldLines.join('\n')}\n`
-          addedFieldsDesc.push(...extractedFields.map((f) => `欄位「${f}」`))
-        } else if (addedFieldsDesc.length === 0 || instruction.length > 0) {
-          highlightedSnippets.push(instruction.slice(0, 28))
-          updatedContent += `\n\n---\n\n${customSectionTitle}\n- **修訂指令**：${instruction}\n- **站點合規更新 (\`${stationId}\`)**：已依您的要求於 \`${body.filePath}\` 增補對應規格欄位與檢核項目。\n`
-          if (addedFieldsDesc.length === 0) {
-            addedFieldsDesc.push(`指令要求之規格段落（「${instruction.slice(0, 32)}」）`)
-          }
+          return sendJson(res, 200, result)
+        } catch (geminiErr) {
+          const errMsg = geminiErr instanceof Error ? geminiErr.message : String(geminiErr)
+          return sendJson(res, 502, {
+            error: `Google Gemini API 呼叫失敗：${errMsg}`,
+          })
+        }
+      }
+
+      // 9b. POST /api/ai/spec-review (真實 AI 規格邊界審查)
+      if (req.method === 'POST' && pathname === '/api/ai/spec-review') {
+        const body = await readJsonBody<{
+          ticketId: string
+          featureId?: string
+          stationId: string
+          stationTitle: string
+          filePath: string
+          currentContent: string
+          apiKey?: string
+          model?: string
+        }>(req)
+
+        const cfg = loadGeminiConfigFromDisk()
+        const headerKey = String(req.headers['x-gemini-api-key'] || '').trim()
+        const activeApiKey = (body.apiKey || headerKey || cfg.apiKey || '').trim()
+        const activeModel = (body.model || cfg.model || 'gemini-2.5-flash').trim()
+
+        const readWorkspaceText = (relPath: string): string | null => {
+          const full = path.resolve(WORKSPACE_ROOT, relPath)
+          if (!full.startsWith(WORKSPACE_ROOT) || !fs.existsSync(full)) return null
+          return fs.readFileSync(full, 'utf8')
         }
 
-        const oldLines = original.split('\n').length
-        const newLines = updatedContent.split('\n').length
-
-        return sendJson(res, 200, {
-          updatedContent,
-          assistantReply: `已為您更新 \`${body.filePath}\`（新增/修正：${addedFieldsDesc.join('、')}），目前本站固定檢核欄位已全數備齊！\n您可以檢視左側預覽與 Diff，並選擇點擊 **「儲存」** 寫回本地磁碟，或點擊 **「關閉（不存檔）」** 放棄本次 AI 修改。`,
-          diffStats: {
-            addedLines: Math.max(1, newLines - oldLines),
-            removedLines: 0,
-            highlightedSnippets,
-            targetSection: `${stationId} 規格欄位增補`,
-          },
-          providerMode: 'LOCAL_SMART_AGENT',
-          model: 'wits-station-coding-agent',
-        })
+        try {
+          const result = await runSpecReview({
+            ticketId: body.ticketId || 'CR-2026-002',
+            featureId: body.featureId || '',
+            stationId: body.stationId || 'S1',
+            stationTitle: body.stationTitle || '',
+            filePath: body.filePath || '',
+            currentContent: body.currentContent || '',
+            apiKey: activeApiKey,
+            model: activeModel,
+            readTextFile: readWorkspaceText,
+          })
+          return sendJson(res, 200, result)
+        } catch (geminiErr) {
+          const errMsg = geminiErr instanceof Error ? geminiErr.message : String(geminiErr)
+          return sendJson(res, 502, {
+            error: `AI 規格邊界審查呼叫失敗：${errMsg}`,
+          })
+        }
       }
 
       // ======================================================================

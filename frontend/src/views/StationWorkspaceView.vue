@@ -252,17 +252,22 @@ const STEP_DEFINITIONS: StepDefinition[] = [
     prevStage: 'S2',
     getTargetFile: (tid) => `openspec/changes/${tid}/spec-delta.md`,
     defaultPrompt:
-      '請以 PM Aaron 簽核視角審閱當前 spec-delta.md，確認影響範圍檔案清單、BR-* 商業規則與錯誤代碼、以及既有資料表欄位對照是否齊備，並補齊任何缺漏欄位。',
+      '請摘要這份 spec-delta.md 的變更影響範圍、商業規則與潛在風險，並指出是否有建議退回 S2 補充的缺漏。',
     quickPrompts: [
       {
-        label: '補齊 Gate 1 審核要項',
+        label: '摘要變更範圍與風險',
         prompt:
-          '請為當前 spec-delta.md 補齊 Gate 1 審核必備之檔案清單、BR-* 規則與 DTPOL001/DTPAY003/DTAUD009 資料表欄位對照。',
+          '請摘要這份 spec-delta.md 的變更重點、允許修改的檔案清單 (allowedFiles) 與潛在影響風險。',
       },
       {
-        label: '新增邊界審核條件...',
+        label: '檢核個資與 DDL 規範',
         prompt:
-          '當前 .md 的欄位有錯誤，需要新增以下欄位：單筆扣款 100,000 元整之臨界值覆核規則、稽核快照脫敏欄位',
+          '這張單是否有異動資料表結構 (DDL)？個資遮罩 (maskedHolderId/maskedAccountNo) 與 DTO/Converter 分層隔離是否都有涵蓋？',
+      },
+      {
+        label: '找出可退回的缺漏點',
+        prompt:
+          '以 PM / SA 嚴格審核視角，這份規格還有哪些模糊、遺漏或建議退回 S2 補充的地方？',
       },
     ],
     checks: [
@@ -545,12 +550,22 @@ const STEP_DEFINITIONS: StepDefinition[] = [
     prevStage: 'S6',
     getTargetFile: (tid) => `openspec/changes/${tid}/review-report.md`,
     defaultPrompt:
-      '請以 Gate 2 審查簽核視角檢視 review-report.md，確認零未解決之 [BLOCKER] 問題，並確認 DTO/Entity 分層隔離、雙重個資遮罩與測試鎖定均為 PASS。',
+      '請摘要 review-report.md 的程式碼審查結論，說明是否仍有未解決 BLOCKER 或分層/測試鎖定風險。',
     quickPrompts: [
       {
-        label: '補齊 Gate 2 簽核檢核點',
+        label: '摘要程式碼審查結論',
         prompt:
-          '請於 review-report.md 補齊 Gate 2 簽核檢核點：確認零未解決 [BLOCKER]、Converter 分層隔離 PASS 與雙重個資遮罩 PASS。',
+          '請摘要 review-report.md 的核心檢查結果，確認是否還有未解決之 [BLOCKER] 或高風險項目。',
+      },
+      {
+        label: '確認測試鎖定與分層',
+        prompt:
+          'verify-lock 與 verify-layers 的驗證狀態為何？是否完全符合 DTO/Converter/Entity 分層隔離與個資遮罩規範？',
+      },
+      {
+        label: '評估是否可核准進 UAT',
+        prompt:
+          '以 Tech Lead 視角，這張單目前可以直接核准進入 GATE 3 (UAT)，還是建議退回修改？請說明具體理由。',
       },
     ],
     checks: [
@@ -588,12 +603,22 @@ const STEP_DEFINITIONS: StepDefinition[] = [
     prevStage: 'S6',
     getTargetFile: (tid) => `openspec/changes/${tid}/review-report.md`,
     defaultPrompt:
-      '請以 Gate 3 最終 UAT 驗收與歸檔視角檢視 review-report.md，補充 UAT 驗收結論並標註將 spec-delta.md 合併歸檔回 openspec/specs/ 主規格書。',
+      '請摘要本單 UAT 驗收結果與合併回 openspec/specs/ 主規格書的變更影響，確認是否可正式結案歸檔。',
     quickPrompts: [
       {
-        label: '補齊 Gate 3 UAT 歸檔聲明',
+        label: '摘要 UAT 驗收覆蓋',
         prompt:
-          '請於 review-report.md 補齊 Gate 3 最終 UAT 測試驗收通過結論與 openspec/specs/ 主規格書歸檔確認欄位。',
+          '請摘要本單的 UAT / BDD / Playwright 驗收情境覆蓋狀況與測試結果，是否有未驗收項目？',
+      },
+      {
+        label: '確認主規格合併影響',
+        prompt:
+          '結案歸檔後，本次規格變更合併回 openspec/specs/ 主規格書會更新哪些商業規則與欄位？',
+      },
+      {
+        label: '最終歸檔風險確認',
+        prompt:
+          '在按下「簽核推送結案歸檔 (ARCHIVED)」前，最後還有哪些待確認事項或殘餘風險？',
       },
     ],
     checks: [
@@ -722,15 +747,64 @@ const auditLoadingModal = ref<{
   steps: AuditLoadingStep[]
 } | null>(null)
 
-// Gemini API Key 設定彈窗狀態
+// Gemini API Key 設定彈窗狀態（雙軌支援：瀏覽器 localStorage 覆寫 ＋ 伺服器/Vercel 環境變數）
+const LOCAL_GEMINI_KEY_STORAGE = 'wits_ai_gemini_api_key'
+const LOCAL_GEMINI_MODEL_STORAGE = 'wits_ai_gemini_model'
+
+function readBrowserGeminiKey(): string {
+  try {
+    return (localStorage.getItem(LOCAL_GEMINI_KEY_STORAGE) || '').trim()
+  } catch {
+    return ''
+  }
+}
+
+function readBrowserGeminiModel(): string {
+  try {
+    return (localStorage.getItem(LOCAL_GEMINI_MODEL_STORAGE) || '').trim()
+  } catch {
+    return ''
+  }
+}
+
+function maskApiKey(key: string): string {
+  if (!key || key.length <= 6) return ''
+  return `${key.slice(0, 4)}****${key.slice(-4)}`
+}
+
 const showGeminiKeyModal = ref(false)
 const geminiConfig = ref({
   hasApiKey: false,
+  hasServerEnvKey: false,
+  hasBrowserKey: false,
   maskedKey: '',
-  model: 'gemini-2.5-flash',
+  serverMaskedKey: '',
+  browserMaskedKey: '',
+  model: readBrowserGeminiModel() || 'gemini-2.5-flash',
   inputKey: '',
 })
 const isSavingGeminiKey = ref(false)
+
+// M3：真實 AI 規格邊界審查狀態（每張工單每個非 Gate 站點各自獨立保存）
+interface AiSpecReviewFinding {
+  severity: 'BLOCKER' | 'WARN' | 'INFO'
+  rule: string
+  issue: string
+  suggestion: string
+}
+
+interface AiSpecReviewState {
+  status: 'IDLE' | 'REVIEWING' | 'PASS' | 'WARN' | 'FAIL' | 'STALE' | 'ERROR'
+  score?: number
+  summary: string
+  findings: AiSpecReviewFinding[]
+  providerMode?: string
+  model?: string
+  reviewedAt?: string
+}
+
+const aiReviewMap = ref<Record<string, AiSpecReviewState>>({})
+const showSpecReviewDetails = ref(false)
 
 // 推送 / 退回完成 Popup 視窗狀態（含唯一識別碼 Push ID）
 const pushPopup = ref<{
@@ -761,6 +835,32 @@ const activeFilePath = computed(() => {
 /** 工單是否已於 Gate 3 簽核通過並完成結案歸檔 */
 const isTicketArchived = computed(
   () => store.activeTicket?.currentStage === 'ARCHIVED'
+)
+
+/** M2：Gate 1 / 2 / 3 或已歸檔工單，下方文件為純唯讀預覽，右側 Agent 為唯讀問答模式 */
+const isEditorReadonly = computed(
+  () => currentStepDef.value.isGate || isTicketArchived.value
+)
+const isReadonlyQaMode = computed(() => isEditorReadonly.value)
+
+/** 目前工單與站點之複合 Key */
+const activeStageReviewKey = computed(
+  () => `${store.selectedTicketId || 'CR-2026-002'}__${selectedStageId.value}`
+)
+
+/** 目前站點的 AI 規格邊界審查結果 */
+const currentAiReview = computed<AiSpecReviewState>(() => {
+  return (
+    aiReviewMap.value[activeStageReviewKey.value] || {
+      status: 'IDLE',
+      summary: '尚未執行 AI 規格邊界審查，點擊右側按鈕由 AI 對照站點規範與資料字典進行實質審查。',
+      findings: [],
+    }
+  )
+})
+
+const isRunningSpecReview = computed(
+  () => currentAiReview.value.status === 'REVIEWING'
 )
 
 /** 目前選取檢視的關卡是否為該工單實際所在之運行關卡（僅當前所在關卡才允許執行流程推進與退回） */
@@ -822,12 +922,17 @@ function navigateToMainSpecReview() {
 /** 當前站點的聊天紀錄 */
 const currentStationMessages = computed<StationAiChatMessage[]>(() => {
   const key = `${store.selectedTicketId || 'CR-2026-002'}__${selectedStageId.value}`
+  const fileName = activeFilePath.value.split('/').pop() || 'spec.md'
+  const welcomeContent = isReadonlyQaMode.value
+    ? `您好！我是 **${currentStepDef.value.id} 唯讀審核問答助手**。\n本關卡為審核模式（左側 \`${fileName}\` 為唯讀預覽），您可以直接向我提問以快速掌握變更範圍、商業規則、資安遮罩與潛在風險；若審核發現需要修改，請使用上方「退回」功能交回原站點調整。`
+    : `您好！我是 **${currentStepDef.value.id} (${currentStepDef.value.short})** 專屬規格協作助手。\n您可以直接輸入修改指令或點擊下方快捷按鈕，我會依本站規範更新左側 \`${fileName}\`，供您預覽 Diff 後選擇「儲存」或「關閉（不存檔）」。`
+
   return (
     stationChatHistories.value[key] || [
       {
         id: `welcome-${key}`,
         role: 'assistant',
-        content: `您好！我是 **${currentStepDef.value.id} (${currentStepDef.value.short})** 專屬 Coding AI Agent。\n您可以直接點擊下方「本站預設 Prompt」或輸入需要新增/修改的欄位名稱，我會自動更新左側 \`${activeFilePath.value.split('/').pop()}\`，供您預覽並選擇「儲存」或「關閉（不存檔）」。`,
+        content: welcomeContent,
         timestamp: 'Ready',
         stationId: currentStepDef.value.id,
       },
@@ -836,9 +941,30 @@ const currentStationMessages = computed<StationAiChatMessage[]>(() => {
 })
 
 /** 判斷目前 .md 是否有尚未存檔寫回本地磁碟的變更 */
-const isDirty = computed(() => mdContent.value !== savedMdContent.value)
+const isDirty = computed(
+  () => !isEditorReadonly.value && mdContent.value !== savedMdContent.value
+)
 
-/** 真實即時檢核結果計算（針對每一站固定檢核欄位即時重算） */
+/** 若檔案內容變更，將先前的 AI 規格審查標記為 STALE（需重審，避免每次打字狂打 API） */
+watch(mdContent, (nextVal, prevVal) => {
+  if (isEditorReadonly.value || nextVal === prevVal) return
+  const key = activeStageReviewKey.value
+  const existing = aiReviewMap.value[key]
+  if (
+    existing &&
+    (existing.status === 'PASS' ||
+      existing.status === 'WARN' ||
+      existing.status === 'FAIL')
+  ) {
+    aiReviewMap.value[key] = {
+      ...existing,
+      status: 'STALE',
+      summary: '規格內容已異動，建議重新執行 AI 規格審查以確認最新內容合規。',
+    }
+  }
+})
+
+/** 真實即時檢核結果計算（保留供既有流程輔助參考） */
 const liveCheckResults = computed(() => {
   return currentStepDef.value.checks.map((chk) => {
     const res = chk.validate(mdContent.value, dataDictionaryContent.value)
@@ -862,18 +988,24 @@ const allChecksPassed = computed(
     passedCheckCount.value === liveCheckResults.value.length
 )
 
+/** AI 規格審查是否明確回傳 FAIL（阻斷推送） */
+const isAiReviewFailed = computed(
+  () =>
+    !currentStepDef.value.isGate && currentAiReview.value.status === 'FAIL'
+)
+
 /**
- * 站點推進強制卡控條件（A3）：
- * 1. 目前檢視的關卡必須是該工單實際所在的運行關卡 (isViewingTicketCurrentStage)
- * 2. 所有固定檢核欄位必須全數通過 (allChecksPassed)
- * 3. 檔案已儲存且無未決定的 AI 草稿 (!isDirty && !hasPendingAiDraft)
+ * 站點推進條件（彈性 Demo 模式）：
+ * 1. 目前檢視的關卡必須是工單實際運行關卡 (isViewingTicketCurrentStage)
+ * 2. 檔案已儲存且無未決定的 AI 草稿 (!isDirty && !hasPendingAiDraft)
+ * 3. 若已執行 AI 規格審查且結果為 FAIL 則阻擋推送；IDLE / STALE / PASS / WARN 皆允許推進
  */
 const canAdvanceStation = computed(
   () =>
     isViewingTicketCurrentStage.value &&
     !isDirty.value &&
     !hasPendingAiDraft.value &&
-    allChecksPassed.value &&
+    !isAiReviewFailed.value &&
     mdContent.value.trim().length > 0 &&
     !store.isSaving
 )
@@ -915,18 +1047,47 @@ function generateUniquePushId(stage: string): string {
   return `PUSH-${ymd}-${stage}-${randHex}`
 }
 
+function syncCombinedGeminiStatus(serverData?: {
+  hasApiKey?: boolean
+  hasServerEnvKey?: boolean
+  maskedKey?: string
+  model?: string
+}) {
+  const browserKey = readBrowserGeminiKey()
+  const browserModel = readBrowserGeminiModel()
+  const hasBrowserKey = browserKey.length > 6
+  const hasServerKey = Boolean(
+    serverData?.hasServerEnvKey ?? serverData?.hasApiKey ?? geminiConfig.value.hasServerEnvKey
+  )
+  const serverMasked =
+    serverData?.maskedKey !== undefined
+      ? serverData.maskedKey
+      : geminiConfig.value.serverMaskedKey
+
+  geminiConfig.value.hasBrowserKey = hasBrowserKey
+  geminiConfig.value.browserMaskedKey = hasBrowserKey ? maskApiKey(browserKey) : ''
+  geminiConfig.value.hasServerEnvKey = hasServerKey
+  geminiConfig.value.serverMaskedKey = serverMasked
+  geminiConfig.value.hasApiKey = hasBrowserKey || hasServerKey
+  geminiConfig.value.maskedKey = hasBrowserKey
+    ? geminiConfig.value.browserMaskedKey
+    : serverMasked
+  geminiConfig.value.model =
+    browserModel || serverData?.model || geminiConfig.value.model || 'gemini-2.5-flash'
+}
+
 async function fetchGeminiConfig() {
+  syncCombinedGeminiStatus()
   try {
     const resp = await fetch('/api/ai/config')
     if (!resp.ok) return
     const data = (await resp.json()) as {
       hasApiKey: boolean
+      hasServerEnvKey?: boolean
       maskedKey: string
       model: string
     }
-    geminiConfig.value.hasApiKey = data.hasApiKey
-    geminiConfig.value.maskedKey = data.maskedKey
-    geminiConfig.value.model = data.model || 'gemini-2.5-flash'
+    syncCombinedGeminiStatus(data)
   } catch {
     // ignore
   }
@@ -935,29 +1096,53 @@ async function fetchGeminiConfig() {
 async function handleSaveGeminiConfig() {
   isSavingGeminiKey.value = true
   try {
+    const trimmedKey = geminiConfig.value.inputKey.trim()
+    const selectedModel = geminiConfig.value.model || 'gemini-2.5-flash'
+
+    // 1. 寫入瀏覽器 localStorage（確保 Vercel Serverless 無狀態環境亦能持久使用）
+    try {
+      localStorage.setItem(LOCAL_GEMINI_MODEL_STORAGE, selectedModel)
+      if (trimmedKey) {
+        localStorage.setItem(LOCAL_GEMINI_KEY_STORAGE, trimmedKey)
+      }
+    } catch {
+      // ignore storage quota errors
+    }
+
+    // 2. 同步送至後端 /api/ai/config（本地會寫入 frontend/.env.local，Vercel 寫入執行期記憶體）
     const resp = await fetch('/api/ai/config', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        apiKey: geminiConfig.value.inputKey.trim(),
-        model: geminiConfig.value.model,
+        apiKey: trimmedKey,
+        model: selectedModel,
       }),
     })
     if (resp.ok) {
       const data = (await resp.json()) as {
         hasApiKey: boolean
+        hasServerEnvKey?: boolean
         maskedKey: string
         model: string
       }
-      geminiConfig.value.hasApiKey = data.hasApiKey
-      geminiConfig.value.maskedKey = data.maskedKey
-      geminiConfig.value.model = data.model
-      geminiConfig.value.inputKey = ''
-      showGeminiKeyModal.value = false
+      syncCombinedGeminiStatus(data)
+    } else {
+      syncCombinedGeminiStatus()
     }
+    geminiConfig.value.inputKey = ''
+    showGeminiKeyModal.value = false
   } finally {
     isSavingGeminiKey.value = false
   }
+}
+
+async function handleClearBrowserGeminiKey() {
+  try {
+    localStorage.removeItem(LOCAL_GEMINI_KEY_STORAGE)
+  } catch {
+    // ignore
+  }
+  await fetchGeminiConfig()
 }
 
 async function loadDataDictionaryOnce() {
@@ -1112,44 +1297,113 @@ async function runPipelineAuditLoadingSequence(
 }
 
 /**
- * 03站 AI 進階功能 1：執行「AI 審核診斷」Popup Loading 並產出站點合規診斷報告
+ * M3：執行真實 AI 規格邊界審查 (POST /api/ai/spec-review)
+ * 對照該站 SKILL.md、資料字典、專案規範與前站產出進行實質審查，回傳 PASS/WARN/FAIL 與具體建議。
  */
-async function handleAiAuditDiagnose() {
-  if (isAiGenerating.value) return
+async function runAiSpecReview(alsoPostToChat = false) {
+  if (currentStepDef.value.isGate || isRunningSpecReview.value) return
   const def = currentStepDef.value
   const tid = store.selectedTicketId || 'CR-2026-002'
-  const key = `${tid}__${selectedStageId.value}`
-  if (!stationChatHistories.value[key]) {
-    stationChatHistories.value[key] = [...currentStationMessages.value]
+  const featureId = store.activeTicket?.featureId || ''
+  const key = activeStageReviewKey.value
+
+  aiReviewMap.value[key] = {
+    status: 'REVIEWING',
+    summary: `AI 審查官正在比對 ${def.id} SKILL 規範、資料字典與前置規格...`,
+    findings: [],
   }
 
-  await runPipelineAuditLoadingSequence(
-    `AI 工廠流水線審核引擎｜${def.id} 規格合規掃描中`,
-    `目標工單：${tid} · 掃描標的：${activeFilePath.value}`
+  try {
+    const browserKey = readBrowserGeminiKey()
+    const resp = await fetch('/api/ai/spec-review', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ticketId: tid,
+        featureId,
+        stationId: def.id,
+        stationTitle: def.title,
+        filePath: activeFilePath.value,
+        currentContent: mdContent.value,
+        ...(browserKey ? { apiKey: browserKey } : {}),
+        model: geminiConfig.value.model,
+      }),
+    })
+
+    const data = (await resp.json()) as {
+      status?: 'PASS' | 'WARN' | 'FAIL'
+      score?: number
+      summary?: string
+      findings?: AiSpecReviewFinding[]
+      providerMode?: string
+      model?: string
+      reviewedAt?: string
+      error?: string
+    }
+
+    if (!resp.ok || data.error) {
+      throw new Error(data.error || `AI 審查服務回應錯誤 (${resp.status})`)
+    }
+
+    const reviewResult: AiSpecReviewState = {
+      status: data.status || 'WARN',
+      score: data.score,
+      summary: data.summary || `已完成 ${def.id} AI 規格邊界審查。`,
+      findings: Array.isArray(data.findings) ? data.findings : [],
+      providerMode: data.providerMode,
+      model: data.model,
+      reviewedAt: data.reviewedAt,
+    }
+    aiReviewMap.value[key] = reviewResult
+    // 若有 WARN 或 FAIL 發現項，自動展開詳情方便立即檢視與修正
+    if (reviewResult.status === 'FAIL' || reviewResult.status === 'WARN') {
+      showSpecReviewDetails.value = true
+    }
+
+    if (alsoPostToChat) {
+      if (!stationChatHistories.value[key]) {
+        stationChatHistories.value[key] = [...currentStationMessages.value]
+      }
+      const findingLines = reviewResult.findings.map(
+        (f) => `- **[${f.severity}] ${f.rule}**：${f.issue}（建議：${f.suggestion}）`
+      )
+      stationChatHistories.value[key].push({
+        id: `diag-${Date.now()}`,
+        role: 'assistant',
+        content: `**[AI 規格邊界審查 — ${reviewResult.status}${reviewResult.score !== undefined ? ` ${reviewResult.score}分` : ''}]**\n${reviewResult.summary}${findingLines.length ? `\n\n${findingLines.join('\n')}` : ''}`,
+        timestamp: new Date().toLocaleTimeString('zh-TW', { hour12: false }),
+        stationId: def.id,
+      })
+      await scrollAiChatToBottom()
+    }
+  } catch (err) {
+    aiReviewMap.value[key] = {
+      status: 'ERROR',
+      summary: err instanceof Error ? err.message : String(err),
+      findings: [],
+    }
+  }
+}
+
+/**
+ * 針對 AI 審查指出之單一缺漏項目，一鍵送給右側協作 Agent 進行修正
+ */
+async function handleFixReviewFinding(finding: AiSpecReviewFinding) {
+  if (isReadonlyQaMode.value || isAiGenerating.value) return
+  await handleSendStationAiPrompt(
+    `AI 規格邊界審查指出以下問題，請協助修正並更新當前規格書：\n- 規範依據：${finding.rule}\n- 問題說明：${finding.issue}\n- 修正建議：${finding.suggestion}`
   )
+}
 
-  const results = liveCheckResults.value
-  const passed = results.filter((r) => r.passed).length
-  const total = results.length
-  const score = Math.round((passed / Math.max(total, 1)) * 100)
-  const lines = results.map(
-    (r) =>
-      `- ${r.passed ? '[PASS]' : '[WARN]'} **[${r.fieldKey}]** ${r.label}：\`${r.detail}\``
-  )
-
-  const reportMsg =
-    passed === total
-      ? `**[AI 產線審核診斷報告 — 合規評分 ${score}/100 PASS]**\n已掃描 \`${activeFilePath.value}\`：\n${lines.join('\n')}\n\n結論：本站固定檢核欄位全數符合 OpenSpec 規範，可安全推送至 **${def.nextStage}**。`
-      : `**[AI 產線審核診斷報告 — 合規評分 ${score}/100 發現缺漏]**\n已掃描 \`${activeFilePath.value}\`：\n${lines.join('\n')}\n\n建議：請點擊下方「補齊固定檢核欄位」或「直接執行 Default Prompt」，由 AI 自動補齊缺漏欄位。`
-
-  stationChatHistories.value[key].push({
-    id: `diag-${Date.now()}`,
-    role: 'assistant',
-    content: reportMsg,
-    timestamp: new Date().toLocaleTimeString('zh-TW', { hour12: false }),
-    stationId: def.id,
-  })
-  await scrollAiChatToBottom()
+/**
+ * 03站 AI 進階功能 1：觸發真實 AI 規格邊界審查並同步貼入右側對話視窗
+ */
+async function handleAiAuditDiagnose() {
+  if (isReadonlyQaMode.value) {
+    await handleSendStationAiPrompt(currentStepDef.value.defaultPrompt)
+    return
+  }
+  await runAiSpecReview(true)
 }
 
 /**
@@ -1199,10 +1453,19 @@ async function handleSendStationAiPrompt(customPrompt?: string) {
 
   aiPromptInput.value = ''
   const tid = store.selectedTicketId || 'CR-2026-002'
+  const featureId = store.activeTicket?.featureId || ''
   const key = `${tid}__${selectedStageId.value}`
+  const isQaMode = isReadonlyQaMode.value
+
   if (!stationChatHistories.value[key]) {
     stationChatHistories.value[key] = [...currentStationMessages.value]
   }
+
+  // 擷取既有對話歷史（不含即將送出的這則），支援多輪上下文協作
+  const prevHistory = stationChatHistories.value[key]
+    .filter((m) => m.role === 'user' || m.role === 'assistant')
+    .slice(-8)
+    .map((m) => ({ role: m.role, content: m.content }))
 
   const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false })
   stationChatHistories.value[key].push({
@@ -1214,41 +1477,48 @@ async function handleSendStationAiPrompt(customPrompt?: string) {
   })
   void scrollAiChatToBottom()
 
-  if (!hasPendingAiDraft.value) {
+  if (!isQaMode && !hasPendingAiDraft.value) {
     preAiDraftContent.value = mdContent.value
   }
 
   isAiGenerating.value = true
   void scrollAiChatToBottom()
-  aiThinkingStepText.value = `1/3 正在解析 ${currentStepDef.value.id} 固定檢核欄位與資料字典...`
+  aiThinkingStepText.value = isQaMode
+    ? `1/2 正在讀取 ${activeFilePath.value.split('/').pop()} 與前置需求脈絡...`
+    : `1/3 正在解析 ${currentStepDef.value.id} 站點規範與資料字典...`
   const stepTimer1 = setTimeout(() => {
-    aiThinkingStepText.value = `2/3 正在重構 ${activeFilePath.value.split('/').pop()} 段落並注入欄位...`
-  }, 240)
+    aiThinkingStepText.value = isQaMode
+      ? `2/2 正在整理審核重點與風險回應（唯讀問答模式）...`
+      : `2/3 正在更新 ${activeFilePath.value.split('/').pop()} 段落並對齊規格邊界...`
+  }, 260)
   const stepTimer2 = setTimeout(() => {
-    aiThinkingStepText.value = `3/3 正在計算新舊版本 Diff 差異與語法檢核...`
-  }, 520)
+    if (!isQaMode) {
+      aiThinkingStepText.value = `3/3 正在計算新舊版本 Diff 差異...`
+    }
+  }, 560)
 
   try {
+    const browserKey = readBrowserGeminiKey()
     const resp = await fetch('/api/ai/station-chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         ticketId: tid,
+        featureId,
         stationId: currentStepDef.value.id,
         stationTitle: currentStepDef.value.title,
         filePath: activeFilePath.value,
         currentContent: mdContent.value,
         instruction,
-        requiredFields: liveCheckResults.value.map((r) => ({
-          fieldKey: r.fieldKey,
-          label: r.label,
-          passed: r.passed,
-          detail: r.detail,
-        })),
+        mode: isQaMode ? 'REVIEW_QA' : 'EDIT',
+        conversationHistory: prevHistory,
+        ...(browserKey ? { apiKey: browserKey } : {}),
+        model: geminiConfig.value.model,
       }),
     })
 
     const data = (await resp.json()) as {
+      mode?: 'EDIT' | 'REVIEW_QA'
       updatedContent?: string
       assistantReply?: string
       error?: string
@@ -1263,7 +1533,8 @@ async function handleSendStationAiPrompt(customPrompt?: string) {
       throw new Error(data.error || `AI 服務回應錯誤 (${resp.status})`)
     }
 
-    if (data.updatedContent) {
+    // M2：Gate 唯讀審核模式嚴禁覆寫左側 .md 或產生草稿
+    if (!isQaMode && data.updatedContent) {
       mdContent.value = data.updatedContent
       hasPendingAiDraft.value = true
       aiHighlightedSnippets.value = data.diffStats?.highlightedSnippets || []
@@ -1274,12 +1545,14 @@ async function handleSendStationAiPrompt(customPrompt?: string) {
       role: 'assistant',
       content:
         data.assistantReply ||
-        `已更新 \`${activeFilePath.value}\` 預覽內容，請點擊「儲存」或「關閉（不存檔）」。`,
+        (isQaMode
+          ? '已完成規格內容檢視，請參考以上審核說明。'
+          : `已更新 \`${activeFilePath.value}\` 預覽內容，請點擊「儲存」或「關閉（不存檔）」。`),
       timestamp: new Date().toLocaleTimeString('zh-TW', { hour12: false }),
       stationId: selectedStageId.value,
-      addedLines: data.diffStats?.addedLines || 1,
-      targetSection: data.diffStats?.targetSection || '欄位更新',
-      isDraftPending: true,
+      addedLines: isQaMode ? undefined : data.diffStats?.addedLines || 1,
+      targetSection: isQaMode ? undefined : data.diffStats?.targetSection || '欄位更新',
+      isDraftPending: !isQaMode && Boolean(data.updatedContent),
     })
   } catch (err) {
     stationChatHistories.value[key].push({
@@ -1404,11 +1677,7 @@ async function handleReturnToPreviousStation() {
  * 人工簽核關卡 (GATE 1 / GATE 2 / GATE 3)：PM Aaron 簽核送出 (Approve & Advance)
  */
 async function handleGateApprove() {
-  if (
-    !store.activeTicket ||
-    !isViewingTicketCurrentStage.value ||
-    !allChecksPassed.value
-  ) {
+  if (!store.activeTicket || !isViewingTicketCurrentStage.value) {
     return
   }
   const def = currentStepDef.value
@@ -1596,17 +1865,18 @@ onMounted(async () => {
             data-testid="station-goto-spec-btn"
             @click="navigateToMainSpecReview"
           >
-            查看 SPEC ({{ store.activeTicket?.featureId || 'POS02010' }})
+            查看 SPEC ({{ store.activeTicket?.featureId || 'INS02010' }})
           </button>
 
           <button
+            v-if="!isEditorReadonly"
             type="button"
             class="cr-btn ai-precheck-btn"
             data-testid="station-ai-precheck-btn"
-            :disabled="isAiGenerating"
-            @click="handleAiAuditDiagnose"
+            :disabled="isRunningSpecReview || isAiGenerating"
+            @click="runAiSpecReview(false)"
           >
-            過站合規預檢
+            {{ isRunningSpecReview ? 'AI 審查中...' : '執行 AI 規格審查' }}
           </button>
 
           <button
@@ -1664,56 +1934,140 @@ onMounted(async () => {
       <div class="stage-control-left">
         <div class="stage-header-line">
           <h2 class="stage-main-title">{{ currentStepDef.title }}</h2>
-          <button
-            type="button"
-            class="check-toggle-pill mono-num"
-            :class="allChecksPassed ? 'pill-pass' : 'pill-warn'"
-            @click="showChecklistDetail = !showChecklistDetail"
+          <span
+            v-if="currentStepDef.isGate"
+            class="cr-badge cr-badge-amber"
+            data-testid="gate-readonly-header-badge"
           >
-            <span>
-              即時檢核 {{ passedCheckCount }}/{{ liveCheckResults.length }}
-            </span>
-            <span>{{ showChecklistDetail ? '收合' : '展開' }}</span>
-          </button>
-
-          <button
-            v-if="!allChecksPassed"
-            type="button"
-            class="ai-autofix-pill"
-            data-testid="ai-autofix-all-checks-btn"
-            :disabled="isAiGenerating"
-            @click="handleSendStationAiPrompt(currentStepDef.defaultPrompt)"
-          >
-            請 AI 一鍵補齊缺漏檢核欄位
-          </button>
+            唯讀審核模式
+          </span>
         </div>
 
-        <!-- 每一站制定之「固定檢核欄位」即時清單 -->
-        <div
-          v-if="showChecklistDetail"
-          class="checklist-row"
-          data-testid="live-checklist"
+        <!-- Gate 1 / 2 / 3（Q3=B）：不顯示審查檢核格，引導使用下方唯讀預覽與右側審核問答助手 -->
+        <p
+          v-if="currentStepDef.isGate"
+          class="gate-readonly-note"
+          data-testid="gate-readonly-guidance"
         >
+          本關卡為人工審核節點，下方規格僅供唯讀預覽（不可編輯）；可直接向右側「審核問答助手」提問以釐清變更範圍、個資遮罩與風險，如需修改請點右側「退回」交回原站點。
+        </p>
+
+        <!-- S1 ~ S6（M3）：單一格真實 AI 規格邊界審查卡片 -->
+        <div
+          v-else
+          class="ai-spec-review-card"
+          :class="`review-${currentAiReview.status.toLowerCase()}`"
+          data-testid="ai-spec-review-card"
+        >
+          <div class="review-card-main">
+            <div class="review-card-left">
+              <span
+                class="review-status-pill mono-num"
+                :class="`pill-${currentAiReview.status.toLowerCase()}`"
+                data-testid="ai-spec-review-status"
+              >
+                <template v-if="currentAiReview.status === 'REVIEWING'">
+                  審查中...
+                </template>
+                <template v-else-if="currentAiReview.status === 'IDLE'">
+                  待 AI 審查
+                </template>
+                <template v-else-if="currentAiReview.status === 'STALE'">
+                  需重新審查
+                </template>
+                <template v-else-if="currentAiReview.status === 'ERROR'">
+                  審查錯誤
+                </template>
+                <template v-else>
+                  {{ currentAiReview.status }}
+                  <span v-if="currentAiReview.score !== undefined">
+                    · {{ currentAiReview.score }}分
+                  </span>
+                </template>
+              </span>
+
+              <span class="review-summary-text" data-testid="ai-spec-review-summary">
+                {{ currentAiReview.summary }}
+              </span>
+
+              <span
+                v-if="currentAiReview.providerMode"
+                class="review-provider-tag mono-num"
+              >
+                {{
+                  currentAiReview.providerMode === 'GEMINI_API'
+                    ? currentAiReview.model || 'Gemini'
+                    : '本地規則備援'
+                }}
+              </span>
+            </div>
+
+            <div class="review-card-actions">
+              <button
+                v-if="currentAiReview.findings.length > 0"
+                type="button"
+                class="review-toggle-btn"
+                data-testid="ai-spec-review-toggle-btn"
+                @click="showSpecReviewDetails = !showSpecReviewDetails"
+              >
+                {{
+                  showSpecReviewDetails
+                    ? '收合意見'
+                    : `檢視意見 (${currentAiReview.findings.length})`
+                }}
+              </button>
+
+              <button
+                type="button"
+                class="review-run-btn"
+                data-testid="run-ai-spec-review-btn"
+                :disabled="isRunningSpecReview || isAiGenerating || isTicketArchived"
+                @click="runAiSpecReview(false)"
+              >
+                {{
+                  isRunningSpecReview
+                    ? 'AI 審查中...'
+                    : currentAiReview.status === 'IDLE'
+                      ? '執行 AI 規格審查'
+                      : '重新審查'
+                }}
+              </button>
+            </div>
+          </div>
+
+          <!-- 展開之 AI 審查具體意見清單 -->
           <div
-            v-for="(chk, cIdx) in liveCheckResults"
-            :key="cIdx"
-            class="chk-pill"
-            :class="{ 'chk-failed': !chk.passed }"
+            v-if="showSpecReviewDetails && currentAiReview.findings.length > 0"
+            class="review-findings-list"
+            data-testid="ai-spec-review-findings"
           >
-            <span class="chk-icon">{{ chk.passed ? 'PASS' : '!' }}</span>
-            <code class="chk-field-tag mono-num">{{ chk.fieldKey }}</code>
-            <span class="chk-label">{{ chk.label }}</span>
-            <span class="chk-detail mono-num">{{ chk.detail }}</span>
-            <button
-              v-if="!chk.passed"
-              type="button"
-              class="chk-ai-fix-btn"
-              :data-testid="`chk-ai-fix-btn-${cIdx}`"
-              :disabled="isAiGenerating"
-              @click="handleSendStationAiPrompt(chk.fixPrompt)"
+            <div
+              v-for="(item, fIdx) in currentAiReview.findings"
+              :key="fIdx"
+              class="review-finding-row"
+              :class="`sev-${item.severity.toLowerCase()}`"
             >
-              AI 補齊此欄位
-            </button>
+              <span class="finding-sev-badge mono-num">{{ item.severity }}</span>
+              <div class="finding-body">
+                <div class="finding-head">
+                  <code class="finding-rule mono-num">{{ item.rule }}</code>
+                  <span class="finding-issue">{{ item.issue }}</span>
+                </div>
+                <div v-if="item.suggestion" class="finding-suggestion">
+                  建議：{{ item.suggestion }}
+                </div>
+              </div>
+              <button
+                v-if="item.severity !== 'INFO' && !isTicketArchived"
+                type="button"
+                class="chk-ai-fix-btn"
+                :data-testid="`review-fix-finding-btn-${fIdx}`"
+                :disabled="isAiGenerating"
+                @click="handleFixReviewFinding(item)"
+              >
+                請右側 Agent 修正
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1861,7 +2215,7 @@ onMounted(async () => {
             type="button"
             class="cr-btn cr-btn-approve"
             data-testid="gate-approve-btn"
-            :disabled="store.isSaving || !allChecksPassed"
+            :disabled="store.isSaving"
             @click="handleGateApprove"
           >
             {{
@@ -1894,11 +2248,24 @@ onMounted(async () => {
           尚有未儲存變更，請先點擊「儲存」
         </div>
         <div
-          v-else-if="!allChecksPassed"
-          class="unsaved-hint"
+          v-else-if="isAiReviewFailed"
+          class="unsaved-hint review-blocker-hint"
           data-testid="advance-check-failed-badge"
         >
-          固定檢核欄位尚未全數通過（{{ passedCheckCount }}/{{ liveCheckResults.length }}）
+          AI 規格審查未通過 (FAIL)，請先修正阻斷項並重新審查
+        </div>
+        <div
+          v-else-if="
+            currentAiReview.status === 'IDLE' || currentAiReview.status === 'STALE'
+          "
+          class="review-soft-hint"
+          data-testid="advance-review-soft-hint"
+        >
+          {{
+            currentAiReview.status === 'STALE'
+              ? '內容已異動，建議重新審查（仍可推進）'
+              : '尚未執行 AI 審查（彈性模式仍可推進）'
+          }}
         </div>
 
         <div class="station-action-buttons">
@@ -1941,9 +2308,9 @@ onMounted(async () => {
     <div class="station-ide-grid with-ai-chat">
       <!-- 左側：.md 編輯器與 AI 修改草稿「儲存 / 關閉（不存檔）」審閱列 -->
       <div class="ide-left-editor-col">
-        <!-- 當 AI 產出新版本 .md 尚未存檔時，頂部浮現審閱控制列 -->
+        <!-- 當 AI 產出新版本 .md 尚未存檔時，頂部浮現審閱控制列（唯讀模式絕不顯示） -->
         <div
-          v-if="hasPendingAiDraft"
+          v-if="!isEditorReadonly && hasPendingAiDraft"
           class="ai-draft-review-bar cr-panel"
           data-testid="ai-draft-review-bar"
         >
@@ -1986,7 +2353,7 @@ onMounted(async () => {
 
         <!-- 若切換為 AI Diff 比對視圖 -->
         <div
-          v-if="hasPendingAiDraft && showAiDiffView"
+          v-if="!isEditorReadonly && hasPendingAiDraft && showAiDiffView"
           class="ai-inline-diff-panel cr-panel mono-num"
           data-testid="station-ai-diff-view"
         >
@@ -2016,7 +2383,7 @@ onMounted(async () => {
           </div>
         </div>
 
-        <!-- 標準雙欄即時 Markdown 編輯器＋預覽（站點模式下隱藏重複的儲存按鈕） -->
+        <!-- 標準雙欄即時 Markdown 編輯器＋預覽（Gate 與已歸檔為純唯讀預覽模式） -->
         <MarkdownSplitEditor
           v-else
           v-model="mdContent"
@@ -2026,6 +2393,7 @@ onMounted(async () => {
           :updated-at="mdUpdatedAt"
           :is-saving="store.isSaving"
           :highlight-snippets="aiHighlightedSnippets"
+          :readonly="isEditorReadonly"
           :hide-save-button="!currentStepDef.isGate && !isTicketArchived"
           initial-mode="SPLIT"
           @save="handleSaveMarkdown"
@@ -2033,16 +2401,27 @@ onMounted(async () => {
         />
       </div>
 
-      <!-- 右側：常駐當前站別專屬規格協作助手 -->
+      <!-- 右側：常駐當前站別專屬規格協作助手（Gate 切換為唯讀審核問答助手） -->
       <aside
         class="ide-right-ai-panel cr-panel"
+        :class="{ 'qa-readonly-panel': isReadonlyQaMode }"
         data-testid="station-ai-chat-panel"
       >
         <div class="ai-panel-header">
           <div class="ai-header-title">
             <span class="ai-status-dot" :class="{ online: geminiConfig.hasApiKey }" />
-            <strong>規格協作助手 · {{ currentStepDef.id }}</strong>
-            <span class="ai-file-tag mono-num">
+            <strong>
+              {{ isReadonlyQaMode ? '審核問答助手' : '規格協作助手' }} ·
+              {{ currentStepDef.id }}
+            </strong>
+            <span
+              v-if="isReadonlyQaMode"
+              class="qa-mode-badge"
+              data-testid="ai-qa-readonly-badge"
+            >
+              唯讀問答
+            </span>
+            <span v-else class="ai-file-tag mono-num">
               {{ activeFilePath.split('/').pop() }}
             </span>
           </div>
@@ -2057,16 +2436,20 @@ onMounted(async () => {
           </button>
         </div>
 
-        <!-- 03站 三大輔助工具列 -->
-        <div class="ai-smart-tools-row" data-testid="ai-smart-tools-bar">
+        <!-- 03站 三大輔助工具列（僅非 Gate 編修站點顯示） -->
+        <div
+          v-if="!isReadonlyQaMode"
+          class="ai-smart-tools-row"
+          data-testid="ai-smart-tools-bar"
+        >
           <button
             type="button"
             class="ai-tool-pill"
             data-testid="ai-tool-diagnose-btn"
-            :disabled="isAiGenerating"
+            :disabled="isAiGenerating || isRunningSpecReview"
             @click="handleAiAuditDiagnose"
           >
-            合規診斷
+            AI 規格審查
           </button>
           <button
             type="button"
@@ -2091,7 +2474,7 @@ onMounted(async () => {
 
         <!-- 結構化欄位快速注入器（點擊即展開，方便一鍵新增欄位至當前 .md） -->
         <div
-          v-if="showFieldBuilder"
+          v-if="!isReadonlyQaMode && showFieldBuilder"
           class="field-builder-box"
           data-testid="ai-field-builder-box"
         >
@@ -2128,8 +2511,9 @@ onMounted(async () => {
           </form>
         </div>
 
-        <!-- 每一站專屬預設指令卡片 -->
+        <!-- 每一站專屬預設指令卡片（Gate 唯讀審核模式不顯示修改指令卡） -->
         <div
+          v-if="!isReadonlyQaMode"
           class="station-default-prompt-card"
           data-testid="station-default-prompt-box"
         >
@@ -2178,7 +2562,9 @@ onMounted(async () => {
                   msg.role === 'user'
                     ? 'PM Aaron'
                     : msg.role === 'assistant'
-                      ? `Coding Agent (${msg.stationId})`
+                      ? isReadonlyQaMode
+                        ? `審核問答助手 (${msg.stationId})`
+                        : `規格協作助手 (${msg.stationId})`
                       : 'SYSTEM'
                 }}
               </strong>
@@ -2263,7 +2649,11 @@ onMounted(async () => {
             class="cr-textarea ai-textarea"
             rows="3"
             data-testid="station-ai-input"
-            :placeholder="`輸入對 ${currentStepDef.id} (${activeFilePath.split('/').pop()}) 的修改指令，例如：當前 .md 的欄位有錯誤，需要新增以下欄位：...`"
+            :placeholder="
+              isReadonlyQaMode
+                ? `向 ${currentStepDef.id} 審核助手提問以了解 ${activeFilePath.split('/').pop()} 內容與風險（唯讀問答，不會修改文件）...`
+                : `輸入對 ${currentStepDef.id} (${activeFilePath.split('/').pop()}) 的修改指令，例如：請補充主管覆核閾值與錯誤代碼...`
+            "
             @keydown.meta.enter.prevent="handleSendStationAiPrompt()"
             @keydown.ctrl.enter.prevent="handleSendStationAiPrompt()"
           />
@@ -2312,22 +2702,45 @@ onMounted(async () => {
             <label>
               Google Gemini API Key
               <span v-if="geminiConfig.hasApiKey" class="text-emerald mono-num">
-                （目前已設定：{{ geminiConfig.maskedKey }}）
+                （作用中：{{ geminiConfig.maskedKey }}）
               </span>
             </label>
+            <div class="gemini-source-status mono-num">
+              <span>
+                伺服器環境變數：
+                <strong :class="geminiConfig.hasServerEnvKey ? 'text-emerald' : ''">
+                  {{ geminiConfig.hasServerEnvKey ? `已設定 (${geminiConfig.serverMaskedKey})` : '未設定' }}
+                </strong>
+              </span>
+              <span>
+                瀏覽器覆寫金鑰：
+                <strong :class="geminiConfig.hasBrowserKey ? 'text-emerald' : ''">
+                  {{ geminiConfig.hasBrowserKey ? `已設定 (${geminiConfig.browserMaskedKey})` : '未設定' }}
+                </strong>
+              </span>
+            </div>
             <input
               v-model="geminiConfig.inputKey"
               type="password"
               class="cr-input mono-num"
               data-testid="gemini-api-key-input"
-              placeholder="貼上 AIzaSy... 金鑰（留空並儲存可切換回內建智慧引擎）"
+              placeholder="貼上 AIzaSy... 金鑰（優先使用瀏覽器金鑰，留空則沿用伺服器環境變數）"
             />
             <small class="gemini-help">
-              金鑰將安全寫入本地 <code>frontend/.env.local</code> 並由後端 Proxy 呼叫 Gemini API。未設定金鑰時亦可使用內建站點智慧引擎測試。
+              支援雙軌模式：於此輸入將儲存在本機瀏覽器 <code>localStorage</code>（本地開發亦同步寫入 <code>frontend/.env.local</code>），若未輸入則自動使用 Vercel 伺服器環境變數 <code>GEMINI_API_KEY</code>。
             </small>
           </div>
 
           <div class="push-modal-footer" style="gap: 8px">
+            <button
+              v-if="geminiConfig.hasBrowserKey"
+              type="button"
+              class="cr-btn cr-btn-reject"
+              data-testid="clear-browser-gemini-key-btn"
+              @click="handleClearBrowserGeminiKey"
+            >
+              清除瀏覽器金鑰
+            </button>
             <button
               type="button"
               class="cr-btn"
@@ -2932,6 +3345,264 @@ onMounted(async () => {
 
 .chk-ai-fix-btn:hover:not(:disabled) {
   background: #27272f;
+}
+
+/* M2：Gate 唯讀審核說明與唯讀問答徽章 */
+.gate-readonly-note {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.qa-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #fcd34d;
+}
+
+/* M3：單一格真實 AI 規格邊界審查卡片 */
+.ai-spec-review-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #141419;
+  border: 1px solid var(--border-subtle);
+}
+
+.ai-spec-review-card.review-pass {
+  border-color: rgba(52, 211, 153, 0.32);
+  background: rgba(16, 185, 129, 0.05);
+}
+
+.ai-spec-review-card.review-warn,
+.ai-spec-review-card.review-stale {
+  border-color: rgba(251, 191, 36, 0.35);
+  background: rgba(245, 158, 11, 0.05);
+}
+
+.ai-spec-review-card.review-fail,
+.ai-spec-review-card.review-error {
+  border-color: rgba(248, 113, 113, 0.42);
+  background: rgba(239, 68, 68, 0.06);
+}
+
+.review-card-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.review-card-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 240px;
+  flex-wrap: wrap;
+}
+
+.review-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: #1f1f27;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.review-status-pill.pill-pass {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+}
+
+.review-status-pill.pill-warn,
+.review-status-pill.pill-stale {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fcd34d;
+}
+
+.review-status-pill.pill-fail,
+.review-status-pill.pill-error {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+}
+
+.review-status-pill.pill-reviewing {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.38);
+  color: #7dd3fc;
+}
+
+.review-summary-text {
+  font-size: 12px;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.review-provider-tag {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+}
+
+.review-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.review-toggle-btn,
+.review-run-btn {
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  transition: all 0.14s ease;
+}
+
+.review-toggle-btn {
+  background: #1b1b22;
+  color: var(--text-secondary);
+}
+
+.review-toggle-btn:hover {
+  background: #25252f;
+  color: var(--text-primary);
+}
+
+.review-run-btn {
+  background: rgba(14, 165, 233, 0.16);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #bae6fd;
+}
+
+.review-run-btn:hover:not(:disabled) {
+  background: rgba(14, 165, 233, 0.28);
+}
+
+.review-run-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.review-findings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.review-finding-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.finding-sev-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.review-finding-row.sev-blocker .finding-sev-badge {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
+.review-finding-row.sev-warn .finding-sev-badge {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}
+
+.review-finding-row.sev-info .finding-sev-badge {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+.finding-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.finding-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.finding-rule {
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #1c1c24;
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+}
+
+.finding-issue {
+  color: var(--text-primary);
+}
+
+.finding-suggestion {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.review-soft-hint {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.review-blocker-hint {
+  color: #fca5a5;
+}
+
+.gemini-source-status {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
 }
 
 .station-advance-panel,

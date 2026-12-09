@@ -1,6 +1,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { runStationChat, runSpecReview } from './ai-engine.mjs'
+
+let runtimeGeminiKey = ''
+let runtimeGeminiModel = ''
 
 function findWorkspaceRoot() {
   let curr = process.cwd()
@@ -924,38 +928,96 @@ export default async function handler(req, res) {
       return sendJson(200, { ok: true, deletedTicketId: ticketId })
     }
 
-    // 6. GET & POST /api/ai/config
+    // 6. GET & POST /api/ai/config (支援 Vercel 環境變數 + 執行期記憶體覆寫)
     if (pathname === '/api/ai/config') {
-      const envKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || ''
-      const hasKey = Boolean(envKey && envKey.length > 6)
+      if (req.method === 'POST') {
+        if (typeof body.apiKey === 'string') {
+          runtimeGeminiKey = body.apiKey.trim()
+        }
+        if (typeof body.model === 'string' && body.model.trim()) {
+          runtimeGeminiModel = body.model.trim()
+        }
+      }
+      const envKey = (process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || '').trim()
+      const effectiveKey = runtimeGeminiKey || envKey
+      const hasEnvKey = Boolean(envKey && envKey.length > 6)
+      const hasKey = Boolean(effectiveKey && effectiveKey.length > 6)
+      const effectiveModel =
+        runtimeGeminiModel || process.env.GEMINI_MODEL || process.env.VITE_GEMINI_MODEL || 'gemini-2.5-flash'
+
       return sendJson(200, {
         ok: true,
         hasApiKey: hasKey,
-        maskedKey: hasKey ? `${envKey.slice(0, 4)}****${envKey.slice(-4)}` : '',
-        model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+        hasServerEnvKey: hasEnvKey,
+        maskedKey: hasKey ? `${effectiveKey.slice(0, 4)}****${effectiveKey.slice(-4)}` : '',
+        model: effectiveModel,
         provider: 'GOOGLE_GEMINI',
       })
     }
 
-    // 7. POST /api/ai/station-chat
+    // 7. POST /api/ai/station-chat (支援 EDIT 編修與 Gate REVIEW_QA 唯讀審核問答)
     if (req.method === 'POST' && pathname === '/api/ai/station-chat') {
-      const original = String(body.currentContent || '').trimEnd()
-      const instruction = String(body.instruction || '').trim()
-      const stationId = body.stationId || 'S1'
-      const ts = getTaiwanTimestamp()
-      const updatedContent = `${original}\n\n---\n\n### [AI Agent 依據指令增補欄位] (${ts.slice(0, 16)})\n- **修訂指令**：${instruction}\n- **站點合規更新 (\`${stationId}\`)**：已依您的要求於 \`${body.filePath}\` 增補對應規格欄位與檢核項目。\n`
-      return sendJson(200, {
-        updatedContent,
-        assistantReply: `已為您更新 \`${body.filePath}\`，請檢視左側預覽與 Diff 並選擇「儲存」或「關閉」。`,
-        diffStats: {
-          addedLines: 5,
-          removedLines: 0,
-          highlightedSnippets: [instruction.slice(0, 24)],
-          targetSection: `${stationId} 規格欄位增補`,
-        },
-        providerMode: 'LOCAL_SMART_AGENT',
-        model: 'wits-station-coding-agent',
-      })
+      const headerKey = String(req.headers['x-gemini-api-key'] || '').trim()
+      const envKey = (process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || '').trim()
+      const activeApiKey = String(body.apiKey || headerKey || runtimeGeminiKey || envKey).trim()
+      const activeModel = String(
+        body.model || runtimeGeminiModel || process.env.GEMINI_MODEL || process.env.VITE_GEMINI_MODEL || 'gemini-2.5-flash'
+      ).trim()
+
+      try {
+        const result = await runStationChat({
+          ticketId: String(body.ticketId || 'CR-2026-002'),
+          featureId: String(body.featureId || ''),
+          stationId: String(body.stationId || 'S1'),
+          stationTitle: String(body.stationTitle || ''),
+          filePath: String(body.filePath || ''),
+          currentContent: String(body.currentContent || ''),
+          instruction: String(body.instruction || ''),
+          mode: body.mode === 'REVIEW_QA' ? 'REVIEW_QA' : 'EDIT',
+          conversationHistory: Array.isArray(body.conversationHistory) ? body.conversationHistory : [],
+          apiKey: activeApiKey,
+          model: activeModel,
+          readTextFile: (relPath) => {
+            const f = readRelFile(relPath)
+            return f ? f.content : null
+          },
+        })
+        return sendJson(200, result)
+      } catch (aiErr) {
+        const errMsg = aiErr instanceof Error ? aiErr.message : String(aiErr)
+        return sendJson(502, { error: `Google Gemini API 呼叫失敗：${errMsg}` })
+      }
+    }
+
+    // 7b. POST /api/ai/spec-review (真實 AI 規格邊界審查)
+    if (req.method === 'POST' && pathname === '/api/ai/spec-review') {
+      const headerKey = String(req.headers['x-gemini-api-key'] || '').trim()
+      const envKey = (process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || '').trim()
+      const activeApiKey = String(body.apiKey || headerKey || runtimeGeminiKey || envKey).trim()
+      const activeModel = String(
+        body.model || runtimeGeminiModel || process.env.GEMINI_MODEL || process.env.VITE_GEMINI_MODEL || 'gemini-2.5-flash'
+      ).trim()
+
+      try {
+        const result = await runSpecReview({
+          ticketId: String(body.ticketId || 'CR-2026-002'),
+          featureId: String(body.featureId || ''),
+          stationId: String(body.stationId || 'S1'),
+          stationTitle: String(body.stationTitle || ''),
+          filePath: String(body.filePath || ''),
+          currentContent: String(body.currentContent || ''),
+          apiKey: activeApiKey,
+          model: activeModel,
+          readTextFile: (relPath) => {
+            const f = readRelFile(relPath)
+            return f ? f.content : null
+          },
+        })
+        return sendJson(200, result)
+      } catch (aiErr) {
+        const errMsg = aiErr instanceof Error ? aiErr.message : String(aiErr)
+        return sendJson(502, { error: `AI 規格邊界審查呼叫失敗：${errMsg}` })
+      }
     }
 
     // 8. INS02010: GET /api/v1/policies/claimable
