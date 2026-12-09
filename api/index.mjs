@@ -315,6 +315,11 @@ function parseTicketRecord(ticketId, relBaseDir) {
     }
   })
 
+  const createdEntry =
+    auditHistory.find((e) => e.action === 'CREATED') || auditHistory[0]
+  const createdAt =
+    getMeta('createdAt', '') || createdEntry?.timestamp || updatedAt
+
   return {
     ticketId,
     featureId,
@@ -330,6 +335,7 @@ function parseTicketRecord(ticketId, relBaseDir) {
     baseDir: relBaseDir,
     owner,
     reworkCount,
+    createdAt,
     updatedAt,
     recordPath: `${relBaseDir}/ticket-record.md`,
     ticketYamlPath: `${relBaseDir}/ticket.yaml`,
@@ -376,6 +382,7 @@ requesterRole: ${parsed.requesterRole}
 currentStage: ${nextStage}
 owner: PM Aaron
 reworkCount: ${reworkCount}
+createdAt: ${parsed.createdAt || newEntry.timestamp}
 updatedAt: ${newEntry.timestamp}
 ---
 
@@ -729,10 +736,18 @@ export default async function handler(req, res) {
         }
       }
 
-      const allEntries = Array.from(combinedMap.entries())
-        .map(([id, relBaseDir]) => ({ id, relBaseDir }))
-        .sort((a, b) => a.id.localeCompare(b.id))
-      const tickets = allEntries.map((entry) => parseTicketRecord(entry.id, entry.relBaseDir))
+      const allEntries = Array.from(combinedMap.entries()).map(([id, relBaseDir]) => ({
+        id,
+        relBaseDir,
+      }))
+      const tickets = allEntries
+        .map((entry) => parseTicketRecord(entry.id, entry.relBaseDir))
+        .sort((a, b) => {
+          const tb = Date.parse(b.createdAt || b.updatedAt || '') || 0
+          const ta = Date.parse(a.createdAt || a.updatedAt || '') || 0
+          if (tb !== ta) return tb - ta
+          return b.ticketId.localeCompare(a.ticketId)
+        })
 
       if (!inMemoryEvents) {
         inMemoryEvents = []
@@ -911,7 +926,7 @@ export default async function handler(req, res) {
 
       writeRelFile(
         `${relBaseDir}/ticket-record.md`,
-        `---\nticketId: ${ticketId}\nfeatureId: ${featureId}\nticketType: ${ticketType}\ntitle: ${title}\npriority: ${priority}\nrequesterRole: ${requesterRole}\ncurrentStage: S1\nowner: PM Aaron\nreworkCount: 0\nupdatedAt: ${ts}\n---\n`
+        `---\nticketId: ${ticketId}\nfeatureId: ${featureId}\nticketType: ${ticketType}\ntitle: ${title}\npriority: ${priority}\nrequesterRole: ${requesterRole}\ncurrentStage: S1\nowner: PM Aaron\nreworkCount: 0\ncreatedAt: ${ts}\nupdatedAt: ${ts}\n---\n`
       )
       updateTicketRecord(ticketId, 'S1', 0, {
         timestamp: ts,

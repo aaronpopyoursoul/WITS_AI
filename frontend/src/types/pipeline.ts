@@ -83,6 +83,8 @@ export interface PipelineTicket {
   owner: string
   /** 累計退回重工次數 */
   reworkCount: number
+  /** 工單建立時間戳記 (ISO-8601 +08:00) */
+  createdAt?: string
   /** 最後更新時間 */
   updatedAt: string
   /** 工單履歷主檔 .md 路徑 */

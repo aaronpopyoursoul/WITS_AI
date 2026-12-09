@@ -577,6 +577,11 @@ function parseTicketRecord(ticketId: string, ticketDir: string) {
     }
   })
 
+  const createdEntry =
+    auditHistory.find((e) => e.action === 'CREATED') || auditHistory[0]
+  const createdAt =
+    getMeta('createdAt', '') || createdEntry?.timestamp || updatedAt
+
   return {
     ticketId,
     featureId,
@@ -594,6 +599,7 @@ function parseTicketRecord(ticketId: string, ticketDir: string) {
     baseDir: relBaseDir,
     owner,
     reworkCount,
+    createdAt,
     updatedAt,
     recordPath: `${relBaseDir}/ticket-record.md`,
     ticketYamlPath: `${relBaseDir}/ticket.yaml`,
@@ -686,6 +692,7 @@ requesterRole: ${parsed.requesterRole}
 currentStage: ${nextStage}
 owner: PM Aaron
 reworkCount: ${reworkCount}
+createdAt: ${parsed.createdAt || newEntry.timestamp}
 updatedAt: ${newEntry.timestamp}
 ---
 
@@ -954,13 +961,16 @@ function createApiMiddleware(): Connect.NextHandleFunction {
               .map((d) => ({ id: d.name, dir: path.join(ARCHIVE_DIR, d.name) }))
           : []
 
-        const allEntries = [...activeDirs, ...archivedDirs].sort((a, b) =>
-          a.id.localeCompare(b.id)
-        )
+        const allEntries = [...activeDirs, ...archivedDirs]
 
-        const tickets = allEntries.map((entry) =>
-          parseTicketRecord(entry.id, entry.dir)
-        )
+        const tickets = allEntries
+          .map((entry) => parseTicketRecord(entry.id, entry.dir))
+          .sort((a, b) => {
+            const tb = Date.parse(b.createdAt || b.updatedAt || '') || 0
+            const ta = Date.parse(a.createdAt || a.updatedAt || '') || 0
+            if (tb !== ta) return tb - ta
+            return b.ticketId.localeCompare(a.ticketId)
+          })
 
         const events: unknown[] = []
         if (fs.existsSync(LOG_FILE)) {

@@ -60,8 +60,17 @@ const archivedTicketsCount = computed(
   () => store.tickets.filter((t) => t.currentStage === 'ARCHIVED').length
 )
 
+function getTicketCreatedMillis(ticket: PipelineTicket): number {
+  const createdEntry =
+    ticket.auditHistory?.find((e) => e.action === 'CREATED') ||
+    ticket.auditHistory?.[0]
+  const raw = ticket.createdAt || createdEntry?.timestamp || ticket.updatedAt || ''
+  const ms = Date.parse(raw)
+  return Number.isNaN(ms) ? 0 : ms
+}
+
 const filteredTickets = computed(() => {
-  let list = store.tickets
+  let list = [...store.tickets]
   if (boardFilterTab.value === 'ACTIVE') {
     list = list.filter((t) => t.currentStage !== 'ARCHIVED')
   } else if (boardFilterTab.value === 'ARCHIVED') {
@@ -69,16 +78,23 @@ const filteredTickets = computed(() => {
   }
 
   const kw = boardSearchQuery.value.trim().toLowerCase()
-  if (!kw) return list
+  if (kw) {
+    list = list.filter(
+      (t) =>
+        t.ticketId.toLowerCase().includes(kw) ||
+        t.featureId.toLowerCase().includes(kw) ||
+        t.title.toLowerCase().includes(kw) ||
+        t.currentStage.toLowerCase().includes(kw) ||
+        (t.requesterRole && t.requesterRole.toLowerCase().includes(kw))
+    )
+  }
 
-  return list.filter(
-    (t) =>
-      t.ticketId.toLowerCase().includes(kw) ||
-      t.featureId.toLowerCase().includes(kw) ||
-      t.title.toLowerCase().includes(kw) ||
-      t.currentStage.toLowerCase().includes(kw) ||
-      (t.requesterRole && t.requesterRole.toLowerCase().includes(kw))
-  )
+  // 固定依建立時間最新排序 (createdAt DESC)
+  return list.sort((a, b) => {
+    const diff = getTicketCreatedMillis(b) - getTicketCreatedMillis(a)
+    if (diff !== 0) return diff
+    return b.ticketId.localeCompare(a.ticketId)
+  })
 })
 
 const focusedTicket = computed<PipelineTicket | undefined>(() => store.activeTicket)
