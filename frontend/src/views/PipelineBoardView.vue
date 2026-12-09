@@ -137,6 +137,32 @@ function getStepState(
   return 'UPCOMING'
 }
 
+/** 判斷看板下方預覽分頁是否為工單尚未走到之站點（不可提前點選預覽） */
+function isDocTabLocked(
+  tabKey: 'RECORD' | 'S1' | 'S2' | 'S3' | 'S4' | 'S5' | 'S6' | 'MAIN_SPEC'
+): boolean {
+  if (tabKey === 'RECORD' || tabKey === 'MAIN_SPEC') return false
+  const ticket = focusedTicket.value
+  if (!ticket) return true
+  return getStepState(ticket, tabKey) === 'UPCOMING'
+}
+
+function handleSelectDocTab(
+  tabKey: 'RECORD' | 'S1' | 'S2' | 'S3' | 'S4' | 'S5' | 'S6' | 'MAIN_SPEC'
+) {
+  if (isDocTabLocked(tabKey)) return
+  selectedDocTab.value = tabKey
+}
+
+watch(
+  () => [focusedTicket.value?.ticketId, focusedTicket.value?.currentStage],
+  () => {
+    if (isDocTabLocked(selectedDocTab.value)) {
+      selectedDocTab.value = 'RECORD'
+    }
+  }
+)
+
 async function loadTicketRecordMd() {
   const targetPath = currentInspectFilePath.value
   if (!targetPath) {
@@ -175,6 +201,15 @@ function selectAndInspectTicket(
   if (docTab) {
     selectedDocTab.value = docTab
   }
+}
+
+function handleBoardTrackClick(ticket: PipelineTicket, stepId: string) {
+  // 未推進到達之關卡禁止點選跳轉與提前預覽
+  if (getStepState(ticket, stepId) === 'UPCOMING') return
+  jumpToStationWorkspace(
+    ticket.ticketId,
+    stepId === 'ARCHIVED' ? 'GATE_3' : stepId
+  )
 }
 
 function jumpToStationWorkspace(ticketId: string, stageId?: string) {
@@ -412,7 +447,7 @@ onMounted(() => {
             <h3 class="ticket-row-title">{{ ticket.title }}</h3>
           </div>
 
-          <!-- 右側 10 階段推進軌道（點擊任一節點直接跳轉至該站點作業與簽核） -->
+          <!-- 右側 10 階段推進軌道（僅已通過與當前關卡可點擊跳轉，未到達關卡鎖定禁止提前檢視） -->
           <div class="ticket-steps-col">
             <div
               v-for="step in STAGE_TRACK"
@@ -420,15 +455,18 @@ onMounted(() => {
               class="track-step-node"
               :class="[
                 `state-${getStepState(ticket, step.id).toLowerCase()}`,
-                { 'is-gate': step.isGate },
+                {
+                  'is-gate': step.isGate,
+                  'is-locked': getStepState(ticket, step.id) === 'UPCOMING',
+                },
               ]"
-              :data-testid="`board-step-${ticket.ticketId}-${step.id}`"
-              @click.stop="
-                jumpToStationWorkspace(
-                  ticket.ticketId,
-                  step.id === 'ARCHIVED' ? 'GATE_3' : step.id
-                )
+              :title="
+                getStepState(ticket, step.id) === 'UPCOMING'
+                  ? '工單尚未推進至此關卡，無法提前檢視'
+                  : `前往 ${step.short}（${step.label}）`
               "
+              :data-testid="`board-step-${ticket.ticketId}-${step.id}`"
+              @click.stop="handleBoardTrackClick(ticket, step.id)"
             >
               <div class="step-pill mono-num">
                 <span>{{ step.short }}</span>
@@ -523,9 +561,16 @@ onMounted(() => {
             :class="{
               active: selectedDocTab === tab.key,
               'is-spec-tab': tab.key === 'MAIN_SPEC',
+              'is-locked': isDocTabLocked(tab.key),
             }"
+            :disabled="isDocTabLocked(tab.key)"
+            :title="
+              isDocTabLocked(tab.key)
+                ? '工單尚未推進至此站點，無法提前預覽內容'
+                : tab.label
+            "
             :data-testid="`board-doc-tab-${tab.key}`"
-            @click="selectedDocTab = tab.key"
+            @click="handleSelectDocTab(tab.key)"
           >
             {{ tab.label }}
           </button>
@@ -939,9 +984,14 @@ onMounted(() => {
   transition: all 0.14s ease;
 }
 
-.track-step-node:hover {
+.track-step-node:hover:not(.is-locked) {
   border-color: #71717a;
   background: #1c1c22;
+}
+
+.track-step-node.is-locked {
+  cursor: not-allowed;
+  border-style: dashed;
 }
 
 .track-step-node.state-done {
@@ -1056,9 +1106,17 @@ onMounted(() => {
   transition: all 0.14s ease;
 }
 
-.doc-switch-btn:hover {
+.doc-switch-btn:hover:not(:disabled) {
   border-color: var(--border-strong);
   color: var(--text-primary);
+}
+
+.doc-switch-btn.is-locked,
+.doc-switch-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+  border-style: dashed;
+  color: var(--text-muted);
 }
 
 .doc-switch-btn.active {

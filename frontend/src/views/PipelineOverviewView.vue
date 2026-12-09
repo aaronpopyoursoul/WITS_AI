@@ -333,6 +333,10 @@ const gateNodes = computed<FlowDiagramNode[]>(() => {
 })
 
 async function openNodeDrawer(node: FlowDiagramNode) {
+  // 工單尚未推進到達之站點/關卡，禁止點選提前預覽其產出內容
+  if (node.stageId && getOverviewStageStatus(node.stageId) === 'WAITING') {
+    return
+  }
   selectedNode.value = node
   isDrawerOpen.value = true
   isDrawerEditMode.value = false
@@ -414,6 +418,11 @@ watch(currentTicketId, () => {
     ]
     const updated = allNodes.find((n) => n.id === selectedNode.value?.id)
     if (updated) {
+      if (updated.stageId && getOverviewStageStatus(updated.stageId) === 'WAITING') {
+        isDrawerOpen.value = false
+        selectedNode.value = null
+        return
+      }
       selectedNode.value = updated
       loadDrawerMarkdown(updated.targetMdPath)
     }
@@ -531,8 +540,14 @@ watch(currentTicketId, () => {
               {
                 selected: selectedNode?.id === stNode.id,
                 'pulse-active': store.activeTicket?.currentStage === stNode.stageId,
+                'node-locked': getOverviewStageStatus(stNode.stageId) === 'WAITING',
               },
             ]"
+            :title="
+              getOverviewStageStatus(stNode.stageId) === 'WAITING'
+                ? '工單尚未推進至此站點，無法提前預覽內容'
+                : undefined
+            "
             :data-testid="`flow-node-${stNode.id}`"
             @click="openNodeDrawer(stNode)"
           >
@@ -555,7 +570,9 @@ watch(currentTicketId, () => {
                   已過站
                 </span>
               </div>
-              <span class="node-click-hint mono-num">Open</span>
+              <span class="node-click-hint mono-num">
+                {{ getOverviewStageStatus(stNode.stageId) === 'WAITING' ? '未到達' : 'Open' }}
+              </span>
             </div>
 
             <h4 class="node-title">{{ stNode.title }}</h4>
@@ -588,8 +605,14 @@ watch(currentTicketId, () => {
               {
                 selected: selectedNode?.id === gNode.id,
                 'pulse-gate': store.activeTicket?.currentStage === gNode.stageId,
+                'node-locked': getOverviewStageStatus(gNode.stageId) === 'WAITING',
               },
             ]"
+            :title="
+              getOverviewStageStatus(gNode.stageId) === 'WAITING'
+                ? '工單尚未推進至此簽核關卡，無法提前預覽內容'
+                : undefined
+            "
             :data-testid="`flow-node-${gNode.id}`"
             @click="openNodeDrawer(gNode)"
           >
@@ -603,7 +626,9 @@ watch(currentTicketId, () => {
               >
                 待簽核
               </span>
-              <span v-else class="node-click-hint mono-num">Open</span>
+              <span v-else class="node-click-hint mono-num">
+                {{ getOverviewStageStatus(gNode.stageId) === 'WAITING' ? '未到達' : 'Open' }}
+              </span>
             </div>
             <h4 class="node-title">{{ gNode.title }}</h4>
             <ul class="node-bullets">
@@ -1245,4 +1270,15 @@ watch(currentTicketId, () => {
     grid-template-columns: 1fr;
   }
 }
+.diagram-node.node-locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+.diagram-node.node-locked:hover {
+  transform: none;
+  border-color: var(--border-subtle);
+}
+
 </style>

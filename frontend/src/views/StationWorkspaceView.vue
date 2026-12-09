@@ -1772,9 +1772,39 @@ async function handleGateReject() {
   }
 }
 
+const STAGE_ORDER_IDS: PipelineStageId[] = STEP_DEFINITIONS.map((s) => s.id)
+
+/** 取得目前工單在流程中的索引位置（ARCHIVED 視為全部走完） */
+const currentTicketStageIndex = computed(() => {
+  const cur = store.activeTicket?.currentStage
+  if (!cur) return 0
+  if (cur === 'ARCHIVED') return STAGE_ORDER_IDS.length
+  const idx = STAGE_ORDER_IDS.indexOf(cur)
+  return idx >= 0 ? idx : 0
+})
+
+/** 判斷某關卡是否尚未被此工單走到（未到達之關卡嚴禁點選與提前預覽內容） */
+function isStepLocked(stepId: PipelineStageId): boolean {
+  if (isTicketArchived.value) return false
+  const targetIdx = STAGE_ORDER_IDS.indexOf(stepId)
+  return targetIdx > currentTicketStageIndex.value
+}
+
 function selectStep(stepId: PipelineStageId) {
+  if (isStepLocked(stepId)) return
   selectedStageId.value = stepId
   router.replace({ query: { ...route.query, stage: stepId } })
+}
+
+/** 校正目前選取站點：若超出工單當前關卡，強制拉回工單當前關卡 */
+function clampSelectedStageToCurrent() {
+  if (!store.activeTicket) return
+  const cur = store.activeTicket.currentStage
+  if (cur === 'ARCHIVED') return
+  if (isStepLocked(selectedStageId.value)) {
+    selectedStageId.value = cur
+    router.replace({ query: { ...route.query, stage: cur } })
+  }
 }
 
 watch(
@@ -1791,6 +1821,13 @@ watch(
 )
 
 watch(
+  () => store.activeTicket?.currentStage,
+  () => {
+    clampSelectedStageToCurrent()
+  }
+)
+
+watch(
   () => activeFilePath.value,
   () => {
     void loadActiveStageMarkdown()
@@ -1803,13 +1840,20 @@ onMounted(async () => {
     await store.fetchPipelineState()
   }
   const qStage = route.query.stage as PipelineStageId | undefined
-  if (qStage && STEP_DEFINITIONS.some((s) => s.id === qStage)) {
+  if (
+    qStage &&
+    STEP_DEFINITIONS.some((s) => s.id === qStage) &&
+    !isStepLocked(qStage)
+  ) {
     selectedStageId.value = qStage
   } else if (
     store.activeTicket &&
     store.activeTicket.currentStage !== 'ARCHIVED'
   ) {
     selectedStageId.value = store.activeTicket.currentStage
+    if (qStage && qStage !== store.activeTicket.currentStage) {
+      router.replace({ query: { ...route.query, stage: store.activeTicket.currentStage } })
+    }
   }
   await loadActiveStageMarkdown()
 })
@@ -1896,7 +1940,7 @@ onMounted(async () => {
         </div>
       </div>
 
-      <!-- 9 階段橫向步進器（改用圓點標示當前關卡，避免文字擠壓斷行） -->
+      <!-- 9 階段橫向步進器（未推進到達之關卡鎖定禁止點擊預覽） -->
       <div class="stepper-track" role="tablist">
         <button
           v-for="step in STEP_DEFINITIONS"
@@ -1908,8 +1952,15 @@ onMounted(async () => {
               active: selectedStageId === step.id,
               'is-gate': step.isGate,
               'is-ticket-current': store.activeTicket?.currentStage === step.id,
+              'is-locked': isStepLocked(step.id),
             },
           ]"
+          :disabled="isStepLocked(step.id)"
+          :title="
+            isStepLocked(step.id)
+              ? '工單尚未推進至此關卡，無法提前點選預覽內容'
+              : `${step.short}（${step.role}）`
+          "
           :data-testid="`stepper-tab-${step.id}`"
           @click="selectStep(step.id)"
         >
@@ -1920,6 +1971,13 @@ onMounted(async () => {
               class="current-stage-dot"
               title="工單目前所在關卡"
             />
+            <span
+              v-else-if="isStepLocked(step.id)"
+              class="locked-stage-tag"
+              title="尚未到達此關卡"
+            >
+              未到達
+            </span>
           </span>
           <span class="tab-role">{{ step.role }}</span>
         </button>
@@ -3144,9 +3202,29 @@ onMounted(async () => {
   min-width: 0;
 }
 
-.stepper-tab:hover {
+.stepper-tab:hover:not(:disabled) {
   border-color: var(--border-strong);
   color: var(--text-primary);
+}
+
+.stepper-tab.is-locked,
+.stepper-tab:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+  background: #0e0e12;
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+}
+
+.locked-stage-tag {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.04);
+  flex-shrink: 0;
 }
 
 .stepper-tab.is-gate {
