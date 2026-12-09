@@ -359,8 +359,15 @@ async function loadDrawerMarkdown(relPath: string) {
   }
 }
 
+/** 已結案歸檔檔案受稽核保護，抽屜僅供唯讀預覽 */
+const isDrawerReadonly = computed(
+  () =>
+    activeDrawerMdPath.value.startsWith('openspec/changes/archive/') ||
+    store.activeTicket?.currentStage === 'ARCHIVED'
+)
+
 async function saveDrawerMarkdown() {
-  if (!activeDrawerMdPath.value) return
+  if (!activeDrawerMdPath.value || isDrawerReadonly.value) return
   const saved = await store.writeFileToDisk(
     activeDrawerMdPath.value,
     drawerMdContent.value,
@@ -827,7 +834,15 @@ watch(currentTicketId, () => {
             </span>
           </div>
           <div class="drawer-btn-group">
+            <span
+              v-if="isDrawerReadonly"
+              class="cr-badge cr-badge-amber"
+              data-testid="drawer-readonly-badge"
+            >
+              已結案歸檔・唯讀保護
+            </span>
             <button
+              v-if="!isDrawerReadonly"
               type="button"
               class="cr-btn"
               data-testid="drawer-toggle-edit-btn"
@@ -836,7 +851,7 @@ watch(currentTicketId, () => {
               {{ isDrawerEditMode ? '預覽' : '編輯' }}
             </button>
             <button
-              v-if="isDrawerEditMode"
+              v-if="!isDrawerReadonly && isDrawerEditMode"
               type="button"
               class="cr-btn cr-btn-primary"
               data-testid="drawer-save-md-btn"

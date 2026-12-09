@@ -691,6 +691,12 @@ export default async function handler(req, res) {
       if (!body.path || typeof body.content !== 'string') {
         return sendJson(400, { error: 'Missing path or content in request body' })
       }
+      const normPath = String(body.path).replace(/^\/+/, '').replace(/\\/g, '/')
+      if (normPath.startsWith('openspec/changes/archive/')) {
+        return sendJson(403, {
+          error: '歷史結案歸檔工單（archive/）受稽核保護，禁止異動與儲存',
+        })
+      }
       const saved = writeRelFile(body.path, body.content)
       return sendJson(200, { ok: true, ...saved })
     }

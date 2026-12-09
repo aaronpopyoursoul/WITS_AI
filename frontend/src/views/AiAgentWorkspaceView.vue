@@ -97,6 +97,7 @@ async function loadSelectedMarkdownFile(path: string) {
 }
 
 async function handleManualSave() {
+  if (selectedFilePath.value.startsWith('openspec/changes/archive/')) return
   const saved = await store.writeFileToDisk(
     selectedFilePath.value,
     currentContent.value,
@@ -109,6 +110,16 @@ async function handleManualSave() {
 async function handleSendPrompt(presetText?: string) {
   const instruction = (presetText ?? userPrompt.value).trim()
   if (!instruction || isAiThinking.value) return
+  if (selectedFilePath.value.startsWith('openspec/changes/archive/')) {
+    chatMessages.value.push({
+      id: `sys-${Date.now()}`,
+      role: 'system',
+      content: `「${selectedFilePath.value}」為歷史結案歸檔工單，受稽核保護禁止異動與儲存。`,
+      timestamp: new Date().toLocaleTimeString('zh-TW', { hour12: false }),
+      attachedFilePath: selectedFilePath.value,
+    })
+    return
+  }
 
   userPrompt.value = ''
   const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false })

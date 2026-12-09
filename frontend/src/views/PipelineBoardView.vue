@@ -121,6 +121,17 @@ const currentInspectFilePath = computed(() => {
   return found ? found.path : focusedTicket.value?.recordPath || ''
 })
 
+/** 歷史結案工單（ARCHIVED / archive/）受稽核保護，禁止異動與儲存 */
+const isFocusedDocReadonly = computed(() => {
+  const ticket = focusedTicket.value
+  if (!ticket) return false
+  return (
+    ticket.currentStage === 'ARCHIVED' ||
+    ticket.isArchived ||
+    currentInspectFilePath.value.startsWith('openspec/changes/archive/')
+  )
+})
+
 function getStageIndex(stageId: string): number {
   return STAGE_TRACK.findIndex((s) => s.id === stageId)
 }
@@ -182,7 +193,7 @@ async function loadTicketRecordMd() {
 
 async function saveTicketRecordMd() {
   const targetPath = currentInspectFilePath.value
-  if (!targetPath) return
+  if (!targetPath || isFocusedDocReadonly.value) return
   const saved = await store.writeFileToDisk(
     targetPath,
     recordMdContent.value,
@@ -583,6 +594,8 @@ onMounted(() => {
           :sha256="recordSha256"
           :updated-at="recordUpdatedAt"
           :is-saving="store.isSaving"
+          :readonly="isFocusedDocReadonly"
+          readonly-label="已結案歸檔・唯讀保護"
           initial-mode="PREVIEW"
           @save="saveTicketRecordMd"
           @reload="loadTicketRecordMd"

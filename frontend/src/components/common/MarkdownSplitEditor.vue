@@ -31,6 +31,8 @@ interface Props {
   hideSaveButton?: boolean
   /** 是否為唯讀審核預覽模式（Gate 1/2/3 與已歸檔工單：僅供預覽，禁止編輯與存檔） */
   readonly?: boolean
+  /** 唯讀模式徽章文字 */
+  readonlyLabel?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -42,6 +44,7 @@ const props = withDefaults(defineProps<Props>(), {
   initialMode: 'SPLIT',
   hideSaveButton: false,
   readonly: false,
+  readonlyLabel: '唯讀審核預覽',
 })
 
 const emit = defineEmits<{
@@ -96,7 +99,7 @@ const isDirty = computed(() => !props.readonly && localText.value !== props.save
           class="cr-badge cr-badge-amber"
           data-testid="md-readonly-badge"
         >
-          唯讀審核預覽
+          {{ props.readonlyLabel }}
         </span>
         <span
           v-else-if="isDirty"

@@ -1183,6 +1183,7 @@ async function loadActiveStageMarkdown() {
  * 儲存當前站點或關卡 .md 檔案至本地磁碟
  */
 async function handleSaveMarkdown() {
+  if (isEditorReadonly.value) return
   const saved = await store.writeFileToDisk(
     activeFilePath.value,
     mdContent.value,
@@ -2452,6 +2453,9 @@ onMounted(async () => {
           :is-saving="store.isSaving"
           :highlight-snippets="aiHighlightedSnippets"
           :readonly="isEditorReadonly"
+          :readonly-label="
+            isTicketArchived ? '已結案歸檔・唯讀保護' : '唯讀審核預覽'
+          "
           :hide-save-button="!currentStepDef.isGate && !isTicketArchived"
           initial-mode="SPLIT"
           @save="handleSaveMarkdown"

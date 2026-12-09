@@ -921,6 +921,12 @@ function createApiMiddleware(): Connect.NextHandleFunction {
         if (!body.path || typeof body.content !== 'string') {
           return sendJson(res, 400, { error: 'Missing path or content in request body' })
         }
+        const normPath = String(body.path).replace(/^\/+/, '').replace(/\\/g, '/')
+        if (normPath.startsWith('openspec/changes/archive/')) {
+          return sendJson(res, 403, {
+            error: '歷史結案歸檔工單（archive/）受稽核保護，禁止異動與儲存',
+          })
+        }
         const fullPath = resolveSafePath(body.path)
         fs.mkdirSync(path.dirname(fullPath), { recursive: true })
         fs.writeFileSync(fullPath, body.content, 'utf8')
